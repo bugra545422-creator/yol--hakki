@@ -1,5 +1,5 @@
 {
- "surum": "2026-11-28-162",
+ "surum": "2026-11-29-166",
  "aciklama": "EHLİYET BENDE soru bankası güncellemesi. Uygulama bu dosyayı internetten düzenli olarak okur.",
  "sorular": [
   {
@@ -2107,7 +2107,59 @@
    ],
    "cozum": "Önceliklendirme (triyaj) hayatı tehdit eden durumlara göre yapılır; sessiz kazazede daha ağır olabilir.",
    "levha": null
+  },
+  {
+   "uid": "k113",
+   "kat": "tc",
+   "metin": "Trafik görevlisinin kolunu yukarı kaldırması ne anlama gelir?",
+   "dogru": "Kavşaktaki tüm yönler için 'dikkat, dur' anlamına gelir; kavşağa girmiş olanlar geçişini tamamlar",
+   "yanlislar": [
+    "Tüm yönler için geçiş serbesttir",
+    "Sadece yayalar durmalıdır",
+    "Hızlanılmalıdır"
+   ],
+   "cozum": "Kolun yukarı kaldırılması sarı ışık gibi değerlendirilir.",
+   "levha": null
+  },
+  {
+   "uid": "k114",
+   "kat": "tc",
+   "metin": "Trafik görevlisi kollarını yana açarak yan durduğunda, görevlinin önünden ve arkasından gelen sürücüler için anlamı nedir?",
+   "dogru": "Durmaları gerekir",
+   "yanlislar": [
+    "Geçebilirler",
+    "Sağa dönebilirler",
+    "Hızlanmaları gerekir"
+   ],
+   "cozum": "Görevlinin önü ve arkası kırmızı ışık, yanları yeşil ışık gibi değerlendirilir.",
+   "levha": null
+  },
+  {
+   "uid": "k115",
+   "kat": "tc",
+   "metin": "Gece sürüşünde karşıdan gelen aracın uzun farları gözünüzü alıyorsa ne yapmalısınız?",
+   "dogru": "Hız azaltılıp bakış yolun sağ kenarına yöneltilmelidir",
+   "yanlislar": [
+    "Karşı araca uzun farla cevap verilmelidir",
+    "Gözler kapatılmalıdır",
+    "Hızlanarak bir an önce geçilmelidir"
+   ],
+   "cozum": "Kamaşma anında hızı azaltıp sağ kenar çizgisine bakmak yön kaybını önler.",
+   "levha": null
+  },
+  {
+   "uid": "k116",
+   "kat": "tc",
+   "metin": "Araç içinde çocukların güvenliği için ne yapılmalıdır?",
+   "dogru": "Yaşına ve boyuna uygun çocuk güvenlik koltuğu kullanılmalıdır",
+   "yanlislar": [
+    "Çocuk kucakta taşınmalıdır",
+    "Çocuk ön koltukta kemersiz oturtulmalıdır",
+    "Çocuk bagajda taşınmalıdır"
+   ],
+   "cozum": "Kucakta taşınan çocuk çarpışmada yetişkin tarafından ezilebilir veya fırlayabilir.",
+   "levha": null
   }
  ],
- "guncelleme": "2026-11-28"
+ "guncelleme": "2026-11-29"
 }
