@@ -2120,7 +2120,7 @@ function parkurSim(sen){
   document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ pistD.sen=+b.dataset.s; animDurdur(); simCiz(); });
   const IPUCU = ['Hunilerin bir sağından bir solundan geç; çizgilerin dışına çıkma.','İlk halkaya ortasından gir ve sola dön, birleşmede ikinci halkaya geçip sağa tam tur at, sonra ilk halkayı tamamlayıp çık; sarı daireyi takip et, çizgilere basma.','Sarı çizginin üzerinde, çizgiden ayrılmadan yavaşça ilerle.','Kutunun içinde durmadan, ayağını yere koymadan ve çizgilere basmadan tek hamlede U dönüşü yap.','Sarı kutunun içinde yumuşak bir frenle tam dur.','Hunilere çarpmadan yanından geç ve şeridine dön.','Sarı çizgiye en az 20 km/s ile gel, frene bas ve yeşil alanda dur.'];
   const ilk=sen.asamalar[0], sonA=sen.asamalar[sen.asamalar.length-1];
-  const basPoz=()=>{ const s=PM[ASAMA[ilk].bas].s, p=pkPoz(s); return {x:p.x-Math.cos(p.a)*A.wb/2, y:p.y-Math.sin(p.a)*A.wb/2, a:p.a, s:0}; };
+  const basPoz=()=>{ const s=PM[ASAMA[ilk].bas].s, p=pkPoz(s), a=pkPoz(s+1.2).a; return {x:p.x-Math.cos(a)*A.wb/2, y:p.y-Math.sin(a)*A.wb/2, a, s:0}; };
   const tus={sol:false,sag:false,gaz:false,fren:false,yon:0,tut:false};
   const Z={aktif:true, tus}; simAlan=Z;
   const sifirla=()=>{ Object.assign(Z,{p:basPoz(), v:0, t:0, durum:'surus', asama:ilk, gecis:[], hedef:0, frenV:null, oncekiX:null, uGirdi:false, iz:[], izT:null, izOynat:null}); $('#bild').innerHTML=''; $('#ipucu').textContent=IPUCU[ilk]; G3.kamSifirla(); };
