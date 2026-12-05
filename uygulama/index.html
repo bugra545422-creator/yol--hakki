@@ -6852,13 +6852,19 @@ async function plaketGoster(k){
   yukleniyor('Plaket hazırlanıyor');
   const p=await plaketGorsel(k), dosya=`ehliyet-bende-plaket-${k.rotaId}-${k.hk}.png`;
   sayfaAc(`<h2>🏅 Plaketin</h2><img src="${p.url}" alt="Haftanın güzergah şampiyonu plaketi: ${esc(k.ad)}, ${esc(k.rota)}, ${k.sira}. sıra" style="width:100%;border-radius:16px;display:block;margin:8px 0 12px">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn ana" download="${dosya}" href="${p.url}" id="plkIndir" style="text-decoration:none;display:flex;align-items:center;justify-content:center">İndir</a><button class="btn koyu" id="plkPay">Paylaş</button></div>
+    ${WEB ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn ana" download="${dosya}" href="${p.url}" id="plkIndir" style="text-decoration:none;display:flex;align-items:center;justify-content:center">İndir</a><button class="btn koyu" id="plkPay">Paylaş</button></div>`
+      : `<a class="btn ana tam" target="_blank" rel="noopener" href="${plaketLink(k)}" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Plaketi indir / paylaş</a><p class="soluk" style="font-size:.85rem;margin:6px 0 0">Plaket tarayıcıda açılır; oradan indirip paylaşabilirsin.</p>`}
     <button class="btn cerceve tam" style="margin-top:8px" onclick="sayfaKapat()">Kapat</button>`);
-  $('#plkPay').onclick=async()=>{ const f=new File([p.blob], dosya, {type:'image/png'});
+  $('#plkPay') && ($('#plkPay').onclick=async()=>{ const f=new File([p.blob], dosya, {type:'image/png'});
     if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], title:'Haftanın güzergah şampiyonu', text:`Ehliyet Bende'de ${k.rota} güzergahında haftanın ${k.sira}.'si oldum! ehliyetbende.com`}); return; }catch(e){ if(e?.name==='AbortError') return; } }
     if(window.YolHakkiAndroid?.gorselKaydet){ try{ const r=new FileReader(); r.onload=()=>YolHakkiAndroid.gorselKaydet(dosya, String(r.result).split(',')[1]); r.readAsDataURL(p.blob); bilgiNotu('Plaket kaydedildi.'); return; }catch(e){} }
-    $('#plkIndir').click(); };
+    $('#plkIndir').click(); });
 }
+// Uygulamadan tarayıcıya: plaket bilgisi bağlantıda taşınır, site plaketi çizip indirtir
+const plaketLink = k => 'https://ehliyetbende.com/uygulama/?plaket=' + encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify({a:k.ad, c:k.sehir||'', p:k.puan, t:k.sure||0, s:k.sira, r:k.rota, i:k.rotaId, h:k.hafta, w:k.hk})))));
+(function(){ let q=null; try{ q=new URLSearchParams(location.search).get('plaket'); }catch(e){} if(!q) return;
+  let k=null; try{ const o=JSON.parse(decodeURIComponent(escape(atob(q)))); k={ad:String(o.a).slice(0,40), sehir:String(o.c||'').slice(0,30), puan:Math.max(0,Math.min(100,+o.p||0)), sure:+o.t||0, sira:Math.max(1,Math.min(10,+o.s||1)), rota:String(o.r).slice(0,40), rotaId:String(o.i||'gz').replace(/[^a-z]/g,''), hafta:String(o.h||'').slice(0,40), hk:String(o.w||'').replace(/[^0-9W-]/g,'')}; }catch(e){ return; }
+  const bekle=setInterval(()=>{ if(D.ekran){ clearInterval(bekle); try{ history.replaceState(null,'',location.pathname); }catch(e){} plaketGoster(k); } }, 400); setTimeout(()=>clearInterval(bekle), 30000); })();
 const MOTIVASYON = [
   f=>`Geçen hafta ${f.rota} güzergahında ${f.sira}. oldun. İlk 10'a sadece ${f.fark} puan uzaktasın! Ehliyet sınavında da olduğu gibi farkı küçük hatalar yaratıyor: sinyali unutma, yaya geçidinde dur, hız sınırına uy. Bu hafta plaket senin olabilir.`,
   f=>`${f.sira}. sıra kötü değil, ama sen daha iyisini yaparsın! İlk 10'un son sırası ${f.onuncu} puandı. Bir tur daha sür, ihlal raporuna bak, aynı hatayı tekrarlama. Her tur seni hem plakete hem de gerçek sınava yaklaştırıyor.`,
