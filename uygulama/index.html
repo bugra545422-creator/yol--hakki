@@ -610,6 +610,8 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .plaket-kart>span{font-size:2rem}.plaket-kart div{flex:1;display:flex;flex-direction:column;gap:2px}.plaket-kart small{color:#5A4510}
 .sampiyon-satir{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--cizgi)}
 .sampiyon-satir>span{display:flex;flex-wrap:wrap;gap:6px}
+.motivasyon-kart{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,#E8F1FF,#CFE0FA);color:#10243C;border-radius:16px;padding:12px 14px;margin:0 0 12px}.motivasyon-kart>span{font-size:1.9rem}.motivasyon-kart p{margin:4px 0 0;font-size:.92rem;line-height:1.45}
+.sampiyon.ust{border-color:#E2B84A;background:#FFF8E2}.sampiyon i{font-style:normal;color:var(--soluk);margin-right:2px}
 .sampiyon{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}.sampiyon small{color:var(--soluk);margin-left:4px}
 .gz-rakip{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(20,24,27,.82);color:#fff;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;white-space:nowrap;z-index:3}
 .gz-rakip small{color:#9FC4FF;font-weight:600;margin-left:6px}
@@ -2742,7 +2744,8 @@ function guzergahCiz(){
       </div>
     </div>`;
   $('#pistIc').insertAdjacentHTML('beforeend', gzdBlokHTML()); gzdBlokBagla();
-  if(D.kullanici?.uid) gzSampiyonlar().then(S=>{ const uid=D.kullanici.uid; for(const r of GZ_ROTALAR){ const i=(S[r.id]||[]).findIndex(e=>e.uid===uid); if(i>=0 && document.getElementById('gzHarita') && !document.getElementById('plkDuyuru')){ const e=S[r.id][i]; $('.gz-harita')?.insertAdjacentHTML('beforebegin', `<button class="plaket-kart" id="plkDuyuru" style="width:100%;text-align:left;border:0;cursor:pointer"><span aria-hidden="true">🏅</span><div><b>Geçen hafta ${esc(r.ad)} güzergahında ${i+1}. oldun!</b><small>Plaketini görmek için dokun.</small></div></button>`); $('#plkDuyuru').onclick=()=>plaketGoster({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta:haftaAraligi(Date.now()-7*864e5), hk:haftaOnceki()}); return; } } }).catch(()=>{});
+  if(D.kullanici?.uid) gzSampiyonlar().then(S=>{ const uid=D.kullanici.uid; for(const r of GZ_ROTALAR){ const i=(S[r.id]||[]).findIndex(e=>e.uid===uid); if(i>=10 && document.getElementById('gzHarita') && !document.getElementById('plkDuyuru')){ const t=S[r.id], e=t[i], k={rota:r.ad, sira:i+1, puan:e.puan, onuncu:t[9].puan, fark:Math.max(1,t[9].puan-e.puan+1)}; $('.gz-harita')?.insertAdjacentHTML('beforebegin', `<div class="motivasyon-kart" id="plkDuyuru"><span aria-hidden="true">💪</span><div><b>Bu hafta plaket senin olabilir!</b><p>${esc(MOTIVASYON[(k.sira+k.puan)%MOTIVASYON.length](k))}</p></div></div>`); return; }
+      if(i>=0 && i<10 && document.getElementById('gzHarita') && !document.getElementById('plkDuyuru')){ const e=S[r.id][i]; $('.gz-harita')?.insertAdjacentHTML('beforebegin', `<button class="plaket-kart" id="plkDuyuru" style="width:100%;text-align:left;border:0;cursor:pointer"><span aria-hidden="true">🏅</span><div><b>Geçen hafta ${esc(r.ad)} güzergahında ${i+1}. oldun!</b><small>Plaketini görmek için dokun.</small></div></button>`); $('#plkDuyuru').onclick=()=>plaketGoster({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta:haftaAraligi(Date.now()-7*864e5), hk:haftaOnceki()}); return; } } }).catch(()=>{});
   $('#gzYeni').onclick=()=>{ GZ.duel=null; gzBaslat(null); };
   $('#gzDevam') && ($('#gzDevam').onclick=()=>{ GZ.duel=null; gzBaslat(kayit); });
   document.querySelectorAll('[data-rota]').forEach(b=>b.onclick=()=>{ gzRotaSec(b.dataset.rota); guzergahCiz(); });
@@ -6800,18 +6803,18 @@ async function gzSampiyonlar(){
   const out={};
   await Promise.all(GZ_ROTALAR.map(async r=>{ try{
     const x = await fetch(`${FS_URL}/siralama/${hk}:runQuery`, {method:'POST', headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({structuredQuery:{from:[{collectionId:'gz-'+r.id}], orderBy:[{field:{fieldPath:'puan'},direction:'DESCENDING'}], limit:20}})});
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'gz-'+r.id}], orderBy:[{field:{fieldPath:'puan'},direction:'DESCENDING'}], limit:300}})});
     const j = await x.json();
     out[r.id] = (j||[]).filter(e=>e.document).map(e=>Object.assign({uid:e.document.name.split('/').pop()}, fsBelge(e.document)))
-      .sort((a,b)=>(b.puan-a.puan)||((a.sure||1e9)-(b.sure||1e9))).slice(0,3);
+      .sort((a,b)=>(b.puan-a.puan)||((a.sure||1e9)-(b.sure||1e9)));
   }catch(e){ out[r.id]=[]; } }));
   return _sampiyonOnbellek[hk]=out;
 }
-const PLAKET_RENK = [ ['#F7D774','#C9971C','#8A6410','ALTIN'], ['#E9EDF1','#A9B3BD','#6B7781','GÜMÜŞ'], ['#F0B98A','#B87333','#7A4A1E','BRONZ'] ];
+const PLAKET_RENK = [ ['#F7D774','#C9971C','#8A6410','ALTIN'], ['#E9EDF1','#A9B3BD','#6B7781','GÜMÜŞ'], ['#F0B98A','#B87333','#7A4A1E','BRONZ'], ['#DCEBFA','#93B8DD','#2B4F7A','İLK 10'] ];
 function plaketGorsel(k){ // k: {ad, sehir, puan, sure, sira, rota, hafta}
   return new Promise(res=>{
     const W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
-    const [a1,a2,a3,madde]=PLAKET_RENK[Math.min(2,k.sira-1)];
+    const [a1,a2,a3,madde]=PLAKET_RENK[Math.min(3,k.sira-1)];
     // ahşap zemin
     const ah=x.createLinearGradient(0,0,W,H); ah.addColorStop(0,'#5A3A22'); ah.addColorStop(.5,'#7A5032'); ah.addColorStop(1,'#4A2E1A'); x.fillStyle=ah; x.fillRect(0,0,W,H);
     for(let i=0;i<70;i++){ x.strokeStyle=`rgba(30,15,5,${0.05+Math.random()*0.08})`; x.lineWidth=1+Math.random()*3; x.beginPath(); const y=Math.random()*H; x.moveTo(0,y); x.bezierCurveTo(W*.3,y+Math.random()*40-20,W*.7,y+Math.random()*40-20,W,y+Math.random()*30-15); x.stroke(); }
@@ -6827,7 +6830,8 @@ function plaketGorsel(k){ // k: {ad, sehir, puan, sure, sira, rota, hafta}
     const ciz=(logo)=>{
       if(logo){ const lw=150, lh=lw*logo.height/logo.width; x.drawImage(logo, W/2-lw/2, 205, lw, lh); }
       yaz('EHLİYET BENDE', 395, 38, 800, '#2A1C08', 1);
-      yaz('HAFTANIN GÜZERGAH', 470, 56, 900, '#1E1404', 1); yaz('ŞAMPİYONU', 535, 56, 900, '#1E1404', 1);
+      if(k.sira<=3){ yaz('HAFTANIN GÜZERGAH', 470, 56, 900, '#1E1404', 1); yaz('ŞAMPİYONU', 535, 56, 900, '#1E1404', 1); }
+      else { yaz('HAFTANIN EN İYİ', 470, 56, 900, '#10243C', 1); yaz('10 SÜRÜCÜSÜ', 535, 56, 900, '#10243C', 1); }
       // madalya şeridi
       x.fillStyle=a3; yuv(W/2-170, 585, 340, 64, 32); x.fill(); yaz(`${k.sira}. · ${madde}`, 617, 34, 900, '#FFF8E6');
       // isim
@@ -6855,20 +6859,29 @@ async function plaketGoster(k){
     if(window.YolHakkiAndroid?.gorselKaydet){ try{ const r=new FileReader(); r.onload=()=>YolHakkiAndroid.gorselKaydet(dosya, String(r.result).split(',')[1]); r.readAsDataURL(p.blob); bilgiNotu('Plaket kaydedildi.'); return; }catch(e){} }
     $('#plkIndir').click(); };
 }
+const MOTIVASYON = [
+  f=>`Geçen hafta ${f.rota} güzergahında ${f.sira}. oldun. İlk 10'a sadece ${f.fark} puan uzaktasın! Ehliyet sınavında da olduğu gibi farkı küçük hatalar yaratıyor: sinyali unutma, yaya geçidinde dur, hız sınırına uy. Bu hafta plaket senin olabilir.`,
+  f=>`${f.sira}. sıra kötü değil, ama sen daha iyisini yaparsın! İlk 10'un son sırası ${f.onuncu} puandı. Bir tur daha sür, ihlal raporuna bak, aynı hatayı tekrarlama. Her tur seni hem plakete hem de gerçek sınava yaklaştırıyor.`,
+  f=>`Direksiyonda ustalık bir günde gelmez. Geçen hafta ${f.puan} puan aldın; ilk 10 için ${f.fark} puan daha lazım. Sabırlı ol, sakin sür, kurallara uy. Bu hafta adını o listede görmek istiyoruz!`,
+  f=>`Her şampiyon bir zamanlar listenin altındaydı. ${f.rota} güzergahında ${f.sira}. oldun; şimdi hedef ilk 10. Kemerini tak, aynalarını kontrol et ve bu hafta farkı kapat.`,
+  f=>`İyi sürücü hızlı değil, hatasız olandır. Puanını ${f.puan}'dan ${f.onuncu + 1}'e çıkarırsan plaket listesine girersin. Bir yerde bir ihlali eksiltmek yeter, sen yaparsın!`,
+];
 async function sampiyonBlok(kutu){
   if(!kutu) return; kutu.innerHTML='<p class="soluk">Geçen haftanın şampiyonları yükleniyor…</p>';
   const S=await gzSampiyonlar(), hk=haftaOnceki(), hafta=haftaAraligi(Date.now()-7*864e5), uid=D.kullanici?.uid;
-  const benim=[]; let satir='';
-  for(const r of GZ_ROTALAR){ const l=S[r.id]||[]; if(!l.length) continue;
-    l.forEach((e,i)=>{ if(uid && e.uid===uid) benim.push({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta, hk}); });
-    satir+=`<div class="sampiyon-satir"><b>${esc(r.ad)}</b><span>${l.map((e,i)=>`<button class="sampiyon" data-pr="${r.id}" data-pi="${i}" aria-label="${i+1}. ${esc(e.ad)} plaketi">${['🥇','🥈','🥉'][i]} ${esc(e.ad)} <small>${e.puan}</small></button>`).join('')}</span></div>`; }
+  const benim=[], motive=[]; let satir='';
+  for(const r of GZ_ROTALAR){ const tum=S[r.id]||[]; if(!tum.length) continue; const l=tum.slice(0,10);
+    tum.forEach((e,i)=>{ if(!uid || e.uid!==uid) return; const k={ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta, hk};
+      if(i<10) benim.push(k); else { const onuncu=tum[9].puan; motive.push(Object.assign(k,{onuncu, fark:Math.max(1,onuncu-e.puan+1)})); } });
+    satir+=`<div class="sampiyon-satir"><b>${esc(r.ad)} <small class="soluk">· ${tum.length} katılımcı</small></b><span>${l.map((e,i)=>`<button class="sampiyon ${i<3?'ust':''}" data-pr="${r.id}" data-pi="${i}" aria-label="${i+1}. ${esc(e.ad)} plaketi">${i<3?['🥇','🥈','🥉'][i]:`<i>${i+1}.</i>`} ${esc(e.ad)} <small>${e.puan}</small></button>`).join('')}</span></div>`; }
+  const mot = motive[0], mtn = mot ? MOTIVASYON[(mot.sira + mot.puan) % MOTIVASYON.length](mot) : '';
   kutu.innerHTML = `${benim.length?`<div class="plaket-kart"><span aria-hidden="true">🏅</span><div><b>Tebrikler! Geçen hafta ${benim.map(b=>`${esc(b.rota)} güzergahında ${b.sira}.`).join(', ')} oldun.</b><small>Plaketin hazır; indirip paylaşabilirsin.</small></div><button class="btn ana" id="plkBenim">Plaketim</button></div>`:''}
-    <h3 style="margin:6px 0 4px">🏆 Geçen haftanın şampiyonları</h3><p class="soluk" style="margin:0 0 8px">${hafta} · her güzergahta ilk 3'e plaket. Bir isme dokununca plaketi görürsün.</p>
+    ${mot && !benim.length ? `<div class="motivasyon-kart"><span aria-hidden="true">💪</span><div><b>Bu hafta plaket senin olabilir!</b><p>${esc(mtn)}</p></div></div>` : ''}
+    <h3 style="margin:6px 0 4px">🏆 Geçen haftanın şampiyonları</h3><p class="soluk" style="margin:0 0 8px">${hafta} · her güzergahta ilk 10 sürücüye plaket. Bir isme dokununca plaketi görürsün.</p>
     ${satir || '<p class="soluk">Geçen hafta güzergah yarışmasına katılan olmadı. Bu hafta ilk sen ol!</p>'}`;
   $('#plkBenim') && ($('#plkBenim').onclick=()=>plaketGoster(benim[0]));
   kutu.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ const r=GZ_ROTALAR.find(x=>x.id===b.dataset.pr), e=S[r.id][+b.dataset.pi]; plaketGoster({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:+b.dataset.pi+1, rota:r.ad, rotaId:r.id, hafta, hk}); });
 }
-
 /* ---- sıralama ekranı ---- */
 const siraD = { sekme:'tr' };
 siraD.rota = 'klasik';
