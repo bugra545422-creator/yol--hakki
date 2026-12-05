@@ -89,6 +89,37 @@ service cloud.firestore {
       allow delete: if girisli() && request.auth.uid == uid;
     }
 
+    // Güzergah düellosu (kodla meydan okuma): kurucu sürüşünü ve sonucunu yazar; rakip yalnızca bir kez kendi sonucunu ekler
+    match /gzduello/{kod} {
+      allow read: if girisli();
+      allow create: if girisli() && request.resource.data.kurucu == request.auth.uid
+        && request.resource.data.r == null && request.resource.data.k.puan is int
+        && request.resource.data.k.iz is string && request.resource.data.k.iz.size() < 400000
+        && request.resource.data.uz is int && request.resource.data.uz <= 60000;
+      allow update: if girisli() && resource.data.r == null && resource.data.kurucu != request.auth.uid
+        && request.resource.data.r.uid == request.auth.uid && request.resource.data.r.puan is int
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['r']);
+    }
+
+    // Canlı güzergah yarışı: lobi belgesi + her oyuncunun kendi konum belgesi
+    match /gzcanli/{kod} {
+      allow read: if girisli();
+      allow create: if girisli() && request.resource.data.kurucu == request.auth.uid
+        && request.resource.data.rakip == null && request.resource.data.durum == 'bekliyor'
+        && request.resource.data.uz is int && request.resource.data.uz <= 60000;
+      allow update: if girisli() && (
+        (resource.data.kurucu == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'basla']))
+        || (resource.data.rakip == null && resource.data.kurucu != request.auth.uid
+            && request.resource.data.rakip.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rakip'])));
+      match /o/{uid} {
+        allow read: if girisli();
+        allow write: if girisli() && request.auth.uid == uid && request.resource.data.size() <= 10
+          && (get(/databases/$(database)/documents/gzcanli/$(kod)).data.kurucu == uid
+              || get(/databases/$(database)/documents/gzcanli/$(kod)).data.rakip.uid == uid);
+      }
+    }
+
     // Düello: giriş yapmış kullanıcılar okur; kurucu oluşturur ve kendi sonucunu, rakip yalnızca bir kez kendi sonucunu yazar
     match /duello/{kod} {
       allow read: if girisli();

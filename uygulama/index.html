@@ -606,6 +606,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 
 /* ---- güzergah giriş haritası ---- */
 .gz-harita{margin:12px 18px 0}
+.gz-rakip{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(20,24,27,.82);color:#fff;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;white-space:nowrap;z-index:3}
+.gz-rakip small{color:#9FC4FF;font-weight:600;margin-left:6px}
+.gz-geri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(3rem,14vw,7rem);font-weight:900;color:#F2C21B;text-shadow:0 6px 24px rgba(0,0,0,.6);z-index:5;pointer-events:none}
+.gzd-lobi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.gzd-lobi>div{background:var(--yuzey2);border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column}.gzd-lobi small{color:var(--soluk)}
+.gz-kaz{display:block;font-size:.8rem;font-weight:800;color:#1B8A4A;margin-top:2px}
 .gz-harita svg,.gz-harita canvas{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
 .gz-rotalar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
 .gz-rotalar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;text-align:left;padding:9px 14px;border-radius:14px;border:1.5px solid var(--cizgi,#D5D9DD);background:var(--yuzey,#fff);color:inherit;cursor:pointer}
@@ -2731,11 +2736,234 @@ function guzergahCiz(){
         ${kayit && kayit.s>300 && !kayit.bitti ? `<button class="btn ana" id="gzDevam" style="flex:1">Kaldığın yerden devam et (${(kayit.s/1000).toFixed(1).replace('.',',')} km · ${kayit.puan} puan)</button><button class="btn cerceve" id="gzYeni" style="flex:1">Baştan başla</button>` : `<button class="btn ana tam" id="gzYeni">Sürüşe başla</button>`}
       </div>
     </div>`;
-  $('#gzYeni').onclick=()=>gzBaslat(null);
-  $('#gzDevam') && ($('#gzDevam').onclick=()=>gzBaslat(kayit));
+  $('#pistIc').insertAdjacentHTML('beforeend', gzdBlokHTML()); gzdBlokBagla();
+  $('#gzYeni').onclick=()=>{ GZ.duel=null; gzBaslat(null); };
+  $('#gzDevam') && ($('#gzDevam').onclick=()=>{ GZ.duel=null; gzBaslat(kayit); });
   document.querySelectorAll('[data-rota]').forEach(b=>b.onclick=()=>{ gzRotaSec(b.dataset.rota); guzergahCiz(); });
   gzHaritaCiz($('#gzHarita'));
 }
+
+/* ================== Güzergah düellosu ==================
+   Kodla meydan okuma: kurucu sürer, sürüşü (iz) ve sonucu gzduello/{KOD} belgesine yazılır; rakip aynı bölümü
+   kurucunun hayalet aracıyla birlikte sürer ve sonucunu bir kez yazar.
+   Canlı yarış: gzcanli/{KOD} lobi belgesi + gzcanli/{KOD}/o/{uid} konum belgeleri (≈0,6 sn'de bir yazılır/okunur).
+   Kazanan: yüksek puan; eşitlikte kısa süre. Bölüm uzunluğu 5 km, 10 km ya da güzergahın tamamı. */
+const GZD_ANAHTAR='eb:gzDuellolar';
+const gzdLink = kod => `https://ehliyetbende.com/uygulama/?gzduello=${kod}`;
+function gzdKayitlar(){ try{ return JSON.parse(localStorage.getItem(GZD_ANAHTAR)||'[]'); }catch(e){ return []; } }
+function gzdKaydet(k){ const l=[k, ...gzdKayitlar().filter(x=>x.kod!==k.kod)].slice(0,12); try{ localStorage.setItem(GZD_ANAHTAR, JSON.stringify(l)); }catch(e){} }
+const izKodla = iz => (iz||[]).map(a=>a.join(',')).join(';');
+const izCoz = s => String(s||'').split(';').filter(Boolean).map(x=>x.split(',').map(Number));
+function izKonum(iz, t){
+  if(!iz || !iz.length) return null; if(t<=iz[0][0]) return {s:iz[0][1], d:iz[0][2], psi:iz[0][3]||0};
+  const n=iz.length; if(t>=iz[n-1][0]) return {s:iz[n-1][1], d:iz[n-1][2], psi:iz[n-1][3]||0, bitti:true};
+  let a=0, b=n-1; while(b-a>1){ const m=(a+b)>>1; if(iz[m][0]<=t) a=m; else b=m; }
+  const p=iz[a], q=iz[b], u=(t-p[0])/Math.max(0.001,q[0]-p[0]);
+  return {s:p[1]+(q[1]-p[1])*u, d:p[2]+(q[2]-p[2])*u, psi:(p[3]||0)+((q[3]||0)-(p[3]||0))*u};
+}
+const gzdSure = s => `${Math.floor(s/60)} dk ${String(Math.round(s%60)).padStart(2,'0')} sn`;
+const gzdKm = m => (m/1000).toLocaleString('tr-TR',{maximumFractionDigits:1});
+const gzdRotaAd = id => (GZ_ROTALAR.find(r=>r.id===id)||GZ_ROTALAR[0]).ad;
+function gzdGirisGerekli(bekleyenKod){
+  if(D.kullanici?.tur==='google' && D.kullanici.uid) return false;
+  if(bekleyenKod){ try{ sessionStorage.setItem('eb:bekleyenGzd', bekleyenKod); }catch(e){} }
+  sayfaAc(`<h2>Google ile giriş gerekli</h2><p class="soluk">Güzergah düellosu sonuçları arkadaşınla paylaşıldığı için Google hesabınla giriş yapmalısın.</p>
+    <div style="display:grid;gap:10px;margin-top:14px"><button class="btn google tam" id="gzdG" style="border:2px solid var(--cizgi)">${GICON} Google ile giriş yap</button><button class="btn cerceve tam" onclick="sayfaKapat()">Vazgeç</button></div>`);
+  $('#gzdG').onclick=()=>{ sayfaKapat(); googleGiris(); };
+  return true;
+}
+function gzdUzunlukSec(baslik, aciklama, cb){
+  const tam=GZ_UZ;
+  sayfaAc(`<h2>${baslik}</h2><p class="soluk">${aciklama}</p><p style="margin:8px 0 4px"><b>${esc(GZ_TANIM.ad)}</b> · bölüm uzunluğu:</p>
+    <div style="display:grid;gap:8px;margin-top:6px">
+      <button class="btn koyu tam" data-uz="5000">5 km · yaklaşık 6 dakika</button>
+      <button class="btn koyu tam" data-uz="10000">10 km · yaklaşık 12 dakika</button>
+      <button class="btn koyu tam" data-uz="${tam}">Tamamı · ${gzdKm(tam)} km</button>
+      <button class="btn cerceve tam" onclick="sayfaKapat()">Vazgeç</button></div>`);
+  document.querySelectorAll('[data-uz]').forEach(b=>b.onclick=()=>{ sayfaKapat(); cb(Math.min(tam, +b.dataset.uz)); });
+}
+function gzdPaylasHTML(kod, metin){
+  return `<div class="duello-kod"><small>Düello kodu</small><b>${kod}</b></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn koyu" id="gzdPay">Paylaş</button><a class="btn cerceve" style="text-decoration:none;color:var(--metin);display:flex;align-items:center;justify-content:center" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(metin+' '+gzdLink(kod))}">WhatsApp</a></div>`;
+}
+function gzdPaylasBagla(kod, metin){
+  $('#gzdPay') && ($('#gzdPay').onclick=async()=>{
+    if(navigator.share){ try{ await navigator.share({title:'Ehliyet Bende güzergah düellosu', text:metin, url:gzdLink(kod)}); return; }catch(e){ if(e?.name==='AbortError') return; } }
+    try{ await navigator.clipboard.writeText(metin+' '+gzdLink(kod)); bilgiNotu('Davet bağlantısı kopyalandı.'); }catch(e){ bilgiNotu('Kod: '+kod); } });
+}
+function gzdPisteGec(rota){ gzRotaSec(rota); const once=pistD.mod, tur=pistD.tur; pistD.tur='oto'; pistD.mod='guzergah'; if(D.ekran!=='pist' || once!=='guzergah' || tur!=='oto' || !document.getElementById('gzHarita')) git('pist'); }
+function gzdSurusBaslat(rota, duel){ gzdPisteGec(rota); setTimeout(()=>{ GZ.duel=duel; gzBaslat(null); }, 80); }
+
+/* ---- kodla meydan okuma ---- */
+function gzdKodlaKur(){
+  if(gzdGirisGerekli()) return;
+  gzdUzunlukSec('👻 Meydan oku', 'Önce sen sür. Bitirince bir kod alırsın; arkadaşın aynı bölümü senin hayalet aracınla birlikte sürer.', L=>{
+    const rota=GZ_TANIM.id;
+    gzdSurusBaslat(rota, { mod:'kayit', hedef:L, rakipAd:'',
+      bitince: async son => {
+        GZ.duel=null;
+        if(!son.tamam) return sayfaAc(`<h2>Meydan okuma iptal</h2><p class="soluk">Bölümü bitirmeden çıktın; meydan okuma oluşturulmadı.</p><button class="btn ana tam" style="margin-top:12px" onclick="sayfaKapat();guzergahCiz()">Tamam</button>`);
+        yukleniyor('Meydan okuma kaydediliyor');
+        const kod=duelloKodUret(), uid=D.kullanici.uid;
+        try{ await fsYaz(`gzduello/${kod}`, {kurucu:uid, kurucuAd:kisaAd(D.kullanici.ad), rota, uz:L, tarih:Date.now(), k:{puan:son.puan, sure:son.sure, iz:son.iz}, r:null}); }
+        catch(e){ return hataGoster('Meydan okuma kaydedilemedi. İnternet bağlantını kontrol edip tekrar dene.'); }
+        gzdKaydet({kod, tip:'kod', rota, uz:L, t:Date.now()});
+        const metin=`Ehliyet Bende'de seni güzergah düellosuna davet ediyorum! ${gzdRotaAd(rota)}, ${gzdKm(L)} km · benim puanım ${son.puan}. Kod: ${kod}`;
+        sayfaAc(`<h2>Meydan okuma hazır</h2><div class="gz-sonuc ${son.puan>=70?'iyi':'kotu'}"><b>${son.puan}</b><span>/ 100 · ${gzdSure(son.sure)}</span></div>
+          <p class="soluk">Kodu arkadaşınla paylaş. Arkadaşın sürünce sonuç Güzergah düellosu bölümünde görünür.</p>${gzdPaylasHTML(kod, metin)}
+          <button class="btn cerceve tam" style="margin-top:10px" onclick="sayfaKapat();guzergahCiz()">Tamam</button>`);
+        gzdPaylasBagla(kod, metin);
+      } });
+  });
+}
+async function gzdKatil(kod){
+  kod=String(kod||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(kod.length!==6) return bilgiNotu('Kod 6 karakter olmalı.');
+  if(gzdGirisGerekli(kod)) return;
+  yukleniyor('Düello açılıyor');
+  let d=null, c=null;
+  try{ d=await fsGetir(`gzduello/${kod}`); if(!d) c=await fsGetir(`gzcanli/${kod}`); }catch(e){ return hataGoster('Düello açılamadı. Bağlantını kontrol edip tekrar dene.'); }
+  if(c) return gzdCanliKatil(kod, c);
+  if(!d) return hataGoster('Bu kodla bir güzergah düellosu bulunamadı.');
+  const uid=D.kullanici.uid;
+  gzdKaydet({kod, tip:'kod', rota:d.rota, uz:d.uz, t:Date.now()});
+  if(d.kurucu===uid || d.r) return gzdSonuc(kod);
+  sayfaAc(`<h2>👻 ${esc(d.kurucuAd||'Arkadaşın')} sana meydan okudu</h2>
+    <p class="soluk"><b>${esc(gzdRotaAd(d.rota))}</b> · ${gzdKm(d.uz)} km. Rakibinin sürüşü yolda mavi, yarı saydam bir hayalet araç olarak görünür; ona çarpmazsın.</p>
+    <p class="soluk">Kurallara uy: daha yüksek puan kazanır, eşitlikte bölümü daha kısa sürede bitiren.</p>
+    <div style="display:grid;gap:10px;margin-top:14px"><button class="btn ana tam" id="gzdBas">Sürüşe başla</button><button class="btn cerceve tam" onclick="sayfaKapat()">Vazgeç</button></div>`);
+  $('#gzdBas').onclick=()=>{ sayfaKapat(); const iz=izCoz(d.k?.iz);
+    gzdSurusBaslat(d.rota, { mod:'hayalet', hedef:d.uz, rakipAd:d.kurucuAd||'Rakip', konum:t=>izKonum(iz,t),
+      panel: Z => { const p=izKonum(iz, Z.t); if(!p) return ''; const fark=p.s-Z.s; return `👻 ${esc(d.kurucuAd||'Rakip')} · ${p.bitti?'bitirdi':gzdKm(p.s)+' km'} <small>${Math.abs(fark)<5?'yan yana':fark>0?Math.round(fark)+' m önde':Math.round(-fark)+' m geride'}</small>`; },
+      bitince: async son => {
+        GZ.duel=null;
+        if(!son.tamam) return sayfaAc(`<h2>Düello yarım kaldı</h2><p class="soluk">Bölümü bitirmeden çıktın, sonucun kaydedilmedi. İstediğin zaman aynı kodla tekrar deneyebilirsin.</p><button class="btn ana tam" style="margin-top:12px" onclick="sayfaKapat();guzergahCiz()">Tamam</button>`);
+        yukleniyor('Sonuç kaydediliyor');
+        try{ await fsGuncelle(`gzduello/${kod}`, {r:{uid, ad:kisaAd(D.kullanici.ad), puan:son.puan, sure:son.sure}}); }
+        catch(e){ return hataGoster('Sonuç kaydedilemedi (düelloyu başka biri tamamlamış olabilir).'); }
+        gzdSonuc(kod);
+      } });
+  };
+}
+function gzdKazanan(a, b){ if(!a||!b) return 0; if(a.puan!==b.puan) return a.puan>b.puan?1:-1; if(a.sure!==b.sure) return a.sure<b.sure?1:-1; return 0; }
+function gzdSonucHTML(baslik, ad1, s1, ad2, s2, ben, alt){
+  const k=gzdKazanan(s1, s2), kutu=(ad,s,kaz,bnm)=>`<div class="${bnm?'ben':''}"><small>${esc(ad||'—')}</small><b>${s?s.puan:'—'}<i>/100</i></b><span>${s?(s.tamam===false?'yarıda bıraktı':gzdSure(s.sure)):'henüz sürmedi'}</span>${kaz?'<span class="gz-kaz">🏆 Kazandı</span>':''}</div>`;
+  const durum = !s1||!s2 ? 'Rakibin henüz bitirmedi.' : k===0 ? 'Berabere!' : ((k>0)===(ben===1) ? '🎉 Kazandın!' : 'Bu sefer rakibin kazandı.');
+  return `<h2>${baslik}</h2><p class="soluk">${alt}</p><div class="duello-skor">${kutu(ad1,s1,k>0,ben===1)}<span class="vs">VS</span>${kutu(ad2,s2,k<0,ben===2)}</div><p style="text-align:center;font-weight:800;font-size:1.15rem">${durum}</p>`;
+}
+async function gzdSonuc(kod){
+  yukleniyor('Sonuç yükleniyor');
+  let d; try{ d=await fsGetir(`gzduello/${kod}`); }catch(e){ return hataGoster('Sonuç yüklenemedi.'); }
+  if(!d) return hataGoster('Düello bulunamadı.');
+  const uid=D.kullanici?.uid, ben = d.kurucu===uid ? 1 : d.r?.uid===uid ? 2 : 0;
+  const metin=`Ehliyet Bende güzergah düellosu: ${gzdRotaAd(d.rota)}, ${gzdKm(d.uz)} km. Kod: ${kod}`;
+  sayfaAc(gzdSonucHTML('👻 Güzergah düellosu · '+kod, d.kurucuAd, d.k, d.r?.ad || 'Rakip', d.r, ben, `${esc(gzdRotaAd(d.rota))} · ${gzdKm(d.uz)} km`)
+    + (!d.r && ben===1 ? `<p class="soluk">Kodu paylaşmadıysan şimdi paylaş:</p>${gzdPaylasHTML(kod, metin)}` : '')
+    + `<button class="btn cerceve tam" style="margin-top:10px" onclick="sayfaKapat();if(D.ekran==='pist'&&pistD.mod==='guzergah')guzergahCiz()">Kapat</button>`);
+  gzdPaylasBagla(kod, metin);
+}
+
+/* ---- canlı yarış ---- */
+let GZD_LOBI=null;
+function gzdCanliKur(){
+  if(gzdGirisGerekli()) return;
+  gzdUzunlukSec('🔴 Canlı yarış', 'Bir kod oluşturup arkadaşına gönder. O katılınca yarışı başlatırsın; ikiniz aynı anda sürersiniz ve rakibin aracını yolda canlı görürsün.', async L=>{
+    const kod=duelloKodUret(), uid=D.kullanici.uid, rota=GZ_TANIM.id;
+    yukleniyor('Yarış oluşturuluyor');
+    try{ await fsYaz(`gzcanli/${kod}`, {kurucu:uid, kurucuAd:kisaAd(D.kullanici.ad), rota, uz:L, durum:'bekliyor', basla:0, rakip:null, tarih:Date.now()}); }
+    catch(e){ return hataGoster('Yarış oluşturulamadı. İnternet bağlantını kontrol edip tekrar dene.'); }
+    gzdKaydet({kod, tip:'canli', rota, uz:L, t:Date.now()});
+    gzdLobi(kod, 'k');
+  });
+}
+async function gzdCanliKatil(kod, c){
+  const uid=D.kullanici.uid;
+  gzdKaydet({kod, tip:'canli', rota:c.rota, uz:c.uz, t:Date.now()});
+  if(c.kurucu===uid) return c.durum==='bekliyor' ? gzdLobi(kod,'k') : gzdCanliSonuc(kod);
+  if(c.rakip && c.rakip.uid!==uid) return hataGoster('Bu canlı yarışa başka biri katılmış.');
+  if(c.durum!=='bekliyor') return gzdCanliSonuc(kod);
+  if(!c.rakip){ try{ await fsGuncelle(`gzcanli/${kod}`, {rakip:{uid, ad:kisaAd(D.kullanici.ad)}}); }catch(e){ return hataGoster('Yarışa katılınamadı.'); } }
+  gzdLobi(kod, 'r');
+}
+function gzdLobi(kod, rol){
+  clearInterval(GZD_LOBI?.z);
+  const metin=`Ehliyet Bende'de canlı güzergah yarışına gel! Kod: ${kod}`;
+  sayfaAc(`<h2>🔴 Canlı yarış · ${kod}</h2><p class="soluk" id="gzdLRota">Yükleniyor…</p>
+    ${rol==='k'?gzdPaylasHTML(kod, metin):''}
+    <div class="gzd-lobi"><div><small>Kurucu</small><b id="gzdLK">—</b></div><div><small>Rakip</small><b id="gzdLR">bekleniyor…</b></div></div>
+    <p class="soluk" id="gzdLDurum">${rol==='k'?'Arkadaşın kodu girince burada görünecek.':'Kurucunun yarışı başlatması bekleniyor…'}</p>
+    <div style="display:grid;gap:10px;margin-top:10px">${rol==='k'?'<button class="btn ana tam" id="gzdLBas" disabled>Yarışı başlat</button>':''}<button class="btn cerceve tam" id="gzdLKapat">Vazgeç</button></div>`);
+  gzdPaylasBagla(kod, metin);
+  const L = GZD_LOBI = {kod, rol, z:null, c:null, bitti:false};
+  const dur = () => { L.bitti=true; clearInterval(L.z); };
+  $('#gzdLKapat').onclick=()=>{ dur(); sayfaKapat(); };
+  const bak = async () => {
+    if(L.bitti || !document.getElementById('gzdLDurum')){ dur(); return; }
+    let c; try{ c=await fsGetir(`gzcanli/${kod}`); }catch(e){ return; } if(!c || L.bitti) return; L.c=c;
+    $('#gzdLRota').textContent=`${gzdRotaAd(c.rota)} · ${gzdKm(c.uz)} km`; $('#gzdLK').textContent=c.kurucuAd||'—'; $('#gzdLR').textContent=c.rakip?.ad||'bekleniyor…';
+    if(rol==='k' && c.rakip){ const b=$('#gzdLBas'); if(b && b.disabled){ b.disabled=false; $('#gzdLDurum').textContent=`${c.rakip.ad} hazır. Başlattığında 5 saniyelik geri sayım başlar.`; } }
+    if(rol==='r' && c.durum==='basladi'){ dur(); gzdCanliBaslat(kod, c, rol, Date.now()+3500); }
+  };
+  if(rol==='k') $('#gzdLBas').onclick = async () => { const c=L.c; if(!c?.rakip) return; dur();
+    try{ await fsGuncelle(`gzcanli/${kod}`, {durum:'basladi', basla:Date.now()+5000}); }catch(e){ return hataGoster('Yarış başlatılamadı.'); }
+    gzdCanliBaslat(kod, c, rol, Date.now()+5000); };
+  bak(); L.z=setInterval(bak, 800);
+}
+function gzdCanliBaslat(kod, c, rol, baslaT){
+  sayfaKapat();
+  const uid=D.kullanici.uid, rakipUid = rol==='k' ? c.rakip.uid : c.kurucu, rakipAd = rol==='k' ? c.rakip.ad : c.kurucuAd;
+  let rk=null, rkZ=0, ucusta=false, sonYaz=0, sonBelge=0;
+  const yazDurum = (Z, son) => fsYaz(`gzcanli/${kod}/o/${uid}`, {s:Math.round(Z.s*10)/10, d:+Z.d.toFixed(2), psi:+Z.psi.toFixed(3), v:+Z.v.toFixed(2), puan:Z.puan, t:Math.round(Z.t), bitti:!!son, tamam:son?!!son.tamam:false, guncel:Date.now()});
+  gzdSurusBaslat(c.rota, { mod:'canli', hedef:c.uz, baslaT, rakipAd,
+    konum: () => rk ? { s: rk.s + (rk.bitti ? 0 : rk.v*Math.min(1.5,(Date.now()-rkZ)/1000)), d:rk.d, psi:rk.psi||0 } : null,
+    tik: Z => { const n=Date.now(); if(ucusta || n-sonYaz<600) return; sonYaz=n; ucusta=true;
+      Promise.all([yazDurum(Z, null), fsGetir(`gzcanli/${kod}/o/${rakipUid}`)]).then(([,x])=>{ if(x){ rk=x; rkZ=Date.now(); sonBelge=x.guncel||0; } }).catch(()=>{}).finally(()=>{ ucusta=false; }); },
+    panel: Z => { if(!rk) return `🔴 ${esc(rakipAd||'Rakip')} · bağlanıyor…`; const kop = Date.now()-rkZ>15000; const fark=rk.s-Z.s;
+      return `🔴 ${esc(rakipAd||'Rakip')} · ${rk.bitti?(rk.tamam?'bitirdi':'çıktı'):gzdKm(rk.s)+' km'} · ${rk.puan} puan <small>${kop?'bağlantı koptu':Math.abs(fark)<5?'yan yana':fark>0?Math.round(fark)+' m önde':Math.round(-fark)+' m geride'}</small>`; },
+    bitince: async son => {
+      GZ.duel=null; yukleniyor('Sonuç kaydediliyor');
+      try{ await fsYaz(`gzcanli/${kod}/o/${uid}`, {s:Math.round(son.s), d:0, psi:0, v:0, puan:son.puan, t:son.sure, bitti:true, tamam:!!son.tamam, guncel:Date.now()}); }catch(e){}
+      gzdCanliSonuc(kod);
+    } });
+}
+async function gzdCanliSonuc(kod){
+  let c, a, b; try{ c=await fsGetir(`gzcanli/${kod}`); }catch(e){ return hataGoster('Sonuç yüklenemedi.'); }
+  if(!c) return hataGoster('Yarış bulunamadı.');
+  try{ a=await fsGetir(`gzcanli/${kod}/o/${c.kurucu}`); if(c.rakip) b=await fsGetir(`gzcanli/${kod}/o/${c.rakip.uid}`); }catch(e){}
+  const uid=D.kullanici?.uid, ben = c.kurucu===uid ? 1 : c.rakip?.uid===uid ? 2 : 0;
+  const sk = x => x && x.bitti ? {puan:x.tamam?x.puan:0, sure:x.t, tamam:x.tamam} : null;
+  const s1=sk(a), s2=sk(b);
+  sayfaAc(gzdSonucHTML('🔴 Canlı yarış · '+kod, c.kurucuAd, s1, c.rakip?.ad||'Rakip', s2, ben, `${esc(gzdRotaAd(c.rota))} · ${gzdKm(c.uz)} km · yarıda bırakan 0 puan sayılır`)
+    + `<div style="display:grid;gap:8px;margin-top:10px">${(!s1||!s2)?'<button class="btn koyu tam" id="gzdYenile">Sonucu yenile</button>':''}<button class="btn cerceve tam" onclick="sayfaKapat();if(D.ekran==='pist'&&pistD.mod==='guzergah')guzergahCiz()">Kapat</button></div>`);
+  $('#gzdYenile') && ($('#gzdYenile').onclick=()=>gzdCanliSonuc(kod));
+  if((!s1||!s2) && c.durum==='basladi') setTimeout(()=>{ if($('#gzdYenile')) gzdCanliSonuc(kod); }, 6000);
+}
+function gzdBlokHTML(){
+  const l=gzdKayitlar();
+  return `<div class="blok gz-duello"><h3>⚔️ Güzergah düellosu</h3>
+    <p class="soluk">Seçili güzergahta arkadaşınla yarış. <b>Meydan oku:</b> önce sen sür, kodu paylaş; arkadaşın senin hayalet aracınla sürer. <b>Canlı yarış:</b> ikiniz aynı anda sürersiniz. Yüksek puan kazanır, eşitlikte kısa süre.</p>
+    <div class="satir" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn koyu" id="gzdKodBtn" style="flex:1">👻 Meydan oku</button><button class="btn koyu" id="gzdCanliBtn" style="flex:1">🔴 Canlı yarış</button></div>
+    <div class="satir" style="gap:8px;margin-top:10px"><input class="girdi" id="gzdGir" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="Arkadaşından gelen kod" aria-label="Düello kodu" style="flex:1;text-transform:uppercase;letter-spacing:.15em"><button class="btn ana" id="gzdKatilBtn">Katıl</button></div>
+    ${l.length?`<div class="duello-liste" style="margin-top:10px">${l.slice(0,6).map(k=>`<button class="liste-btn" data-gzd="${k.kod}" data-tip="${k.tip}"><span class="ikon" aria-hidden="true">${k.tip==='canli'?'🔴':'👻'}</span><span><b>${k.kod}</b><span>${esc(gzdRotaAd(k.rota))} · ${gzdKm(k.uz)} km · sonucu gör</span></span></button>`).join('')}</div>`:''}
+  </div>`;
+}
+function gzdBlokBagla(){
+  $('#gzdKodBtn') && ($('#gzdKodBtn').onclick=gzdKodlaKur);
+  $('#gzdCanliBtn') && ($('#gzdCanliBtn').onclick=gzdCanliKur);
+  $('#gzdKatilBtn') && ($('#gzdKatilBtn').onclick=()=>gzdKatil($('#gzdGir').value));
+  $('#gzdGir') && ($('#gzdGir').onkeydown=e=>{ if(e.key==='Enter') gzdKatil($('#gzdGir').value); });
+  document.querySelectorAll('[data-gzd]').forEach(b=>b.onclick=()=>{ if(gzdGirisGerekli()) return; b.dataset.tip==='canli' ? gzdCanliSonuc(b.dataset.gzd) : gzdSonuc(b.dataset.gzd); });
+}
+// Bağlantıyla gelen davet (?gzduello=KOD) ve girişten sonra bekleyen davet
+(function(){
+  let kod=null; try{ kod=new URLSearchParams(location.search).get('gzduello'); }catch(e){}
+  const bekle=setInterval(()=>{ let k=kod; try{ k = k || sessionStorage.getItem('eb:bekleyenGzd'); }catch(e){}
+    if(!k){ return; }
+    if(D.kullanici && D.ekran && D.ekran!=='giris' && D.kullanici.tur==='google'){ clearInterval(bekle); kod=null; try{ sessionStorage.removeItem('eb:bekleyenGzd'); history.replaceState(null,'',location.pathname); }catch(e){} gzdPisteGec(GZ_TANIM.id); setTimeout(()=>gzdKatil(k), 400); }
+    else if(D.kullanici && D.ekran && D.ekran!=='giris' && kod){ clearInterval(bekle); const k2=kod; kod=null; try{ history.replaceState(null,'',location.pathname); }catch(e){} gzdGirisGerekli(k2); } }, 600);
+  setTimeout(()=>clearInterval(bekle), 600000);
+})();
+
 const GZ_RENK = { sehir:'#E0262E', cevre:'#F28C28', kir:'#2E9E5B', koy:'#9B6BE0', otoyol:'#2B8CF0', dag:'#B07A45' };
 const GZ_TIP_AD = { sehir:'Şehir', cevre:'Çevre yolu', kir:'Şehirlerarası', koy:'Köy', otoyol:'Otoyol', dag:'Dağ yolu' };
 function gzHaritaCiz(cv){
@@ -2763,14 +2991,14 @@ function gzHaritaCiz(cv){
 }
 
 function gzBaslat(devam){
-  const R=gzRotaKur();
+  const R=gzRotaKur(), DU=GZ.duel||null, BIT = DU ? Math.min(R.uz, DU.hedef||R.uz) : R.uz;
   $('#pistIc').innerHTML = `
     <div class="sim-kabin gz-kabin" id="kabin"><div class="tuval-kutu gz-tuval" id="tk">
       <div class="gz-hud">
         <div class="gz-sol"><div class="gz-hiz"><b id="gHiz">0</b><small>km/s</small></div><div class="gz-limit" id="gLim">50</div><div class="gz-vites" id="gVit">P</div></div>
         <div class="gz-orta" id="gYon"></div>
-        <div class="gz-sag"><div class="gz-puan"><small>Puan</small><b id="gPuan">100</b></div><div class="gz-km"><b id="gKm">0,0</b><small>/ ${GZ_UZ/1000} km</small></div></div>
-      </div>
+        <div class="gz-sag"><div class="gz-puan"><small>Puan</small><b id="gPuan">100</b></div><div class="gz-km"><b id="gKm">0,0</b><small>/ ${gzdKm(BIT)} km</small></div></div>
+      </div>${DU && DU.mod!=='kayit' ? '<div class="gz-rakip" id="gRakip"></div>' : ''}${DU ? '<div class="gz-geri" id="gGeri" hidden></div>' : ''}
       <div class="gz-ikon"><span id="gSinSol" class="gz-sin">◀</span><span id="gKemer" class="gz-kemer" title="Emniyet kemeri">🔔 Kemer</span><span id="gSinSag" class="gz-sin">▶</span></div>
       <div class="gz-ilerleme"><i id="gIl"></i></div>
       <div class="gz-ust-dugme"><button class="k-tus" id="gKam">🎥 Kamera</button><button class="k-tus" id="gBitir">Bitir</button></div>
@@ -2993,7 +3221,8 @@ function gzBaslat(devam){
 
   // Araçlar
   const RENKLER=[0xF4F5F2,0x2B2F34,0x9AA3AB,0xC41E3A,0x1D5BA8,0x2E6B33,0xE8742A,0x6D4C8E];
-  const oyuncuM=G3.aracModel('oto', 0xF2C21B, false); sahne.add(oyuncuM.grup); if(typeof MODEL!=='undefined'){ try{ GZ.env ||= MODEL.ortam(r); sahne.environment=GZ.env; }catch(e){} }
+  const oyuncuM=G3.aracModel('oto', 0xF2C21B, false); sahne.add(oyuncuM.grup);
+  let rakipM=null; if(DU && DU.mod!=='kayit'){ rakipM=G3.aracModel('oto', 0x2B8CF0, false); rakipM.grup.traverse(o=>{ if(o.isMesh && o.material){ o.material=o.material.clone(); o.material.transparent=true; o.material.opacity = DU.mod==='hayalet' ? 0.45 : 0.85; if(DU.mod==='hayalet') o.material.depthWrite=false; } }); rakipM.grup.visible=false; sahne.add(rakipM.grup); } if(typeof MODEL!=='undefined'){ try{ GZ.env ||= MODEL.ortam(r); sahne.environment=GZ.env; }catch(e){} }
   const havuz={oto:[], kamyon:[], otobus:[]};
   const aracAl=tur=>{ const p=havuz[tur].find(m=>!m.kullan); if(p){ p.kullan=true; p.grup.visible=true; return p; } const m=G3.aracModel(tur, tur==='oto'?RENKLER[havuz.oto.length%RENKLER.length]:tur==='otobus'?0xF4F5F2:0x2F6E9E, G3.ZAYIF); m.kullan=true; sahne.add(m.grup); havuz[tur].push(m); return m; };
   const aracBirak=m=>{ m.kullan=false; m.grup.visible=false; };
@@ -3047,9 +3276,10 @@ function gzBaslat(devam){
   tusDurum();
   if(devam) bild(`${(devam.s/1000).toFixed(1).replace('.',',')} km'den devam ediyorsun.`, 2200);
 
-  function kaydet(){ try{ localStorage.setItem(gzKayitAnahtar(), JSON.stringify({s:Z.s, puan:Z.puan, ihlal:Z.ihlal.slice(-200), t:Z.t, bitti:Z.bitti})); }catch(e){} }
+  function kaydet(){ if(DU) return; try{ localStorage.setItem(gzKayitAnahtar(), JSON.stringify({s:Z.s, puan:Z.puan, ihlal:Z.ihlal.slice(-200), t:Z.t, bitti:Z.bitti})); }catch(e){} }
   function rapor(tamam){
     if(Z.bitti) return; Z.bitti=true; Z.v=0; kaydet();
+    if(DU){ try{ DU.bitince && DU.bitince({tamam, puan:Z.puan, sure:Math.round(Z.t), s:Z.s, iz:izKodla(Z.iz)}); }catch(e){ console.error(e); } return; }
     const gec = tamam && Z.puan>=70, kmS=(Z.s/1000).toFixed(1).replace('.',',');
     try{ const eb=JSON.parse(localStorage.getItem('eb:gzEnIyi')||'null'); if(tamam && (!eb || Z.puan>eb.puan)) localStorage.setItem('eb:gzEnIyi', JSON.stringify({puan:Z.puan, s:Z.s, t:Date.now()})); }catch(e){}
     if(tamam) gzSiraGonder(Z.puan, Z.t);
@@ -3167,6 +3397,7 @@ function gzBaslat(devam){
     (oyuncuM.sinyalSol||[]).forEach(l=>l.material.color.setHex(Z.sinyal==='sol'&&yan?0xFFB52E:0x6A4A12));
     (oyuncuM.sinyalSag||[]).forEach(l=>l.material.color.setHex(Z.sinyal==='sag'&&yan?0xFFB52E:0x6A4A12));
     (oyuncuM.fren||[]).forEach(l=>l.material.color.setHex(tus.fren?0xFF2A2A:0x6B0F0F));
+    if(rakipM && DU.konum){ const rp=DU.konum(Z.t); if(rp){ const q=gzDunya(rp.s, rp.d), t2=q.th+(rp.psi||0); rakipM.grup.position.set(q.x-Math.cos(t2)*1.3, 0, q.z-Math.sin(t2)*1.3); rakipM.grup.rotation.y=-t2; rakipM.grup.visible=true; } else rakipM.grup.visible=false; }
     zemin.position.set(Math.round(p.x/50)*50, -0.02, Math.round(p.z/50)*50);
     const ic = Z.kam==='ic';
     (oyuncuM.dis||[]).forEach(m=>m.visible=!ic); (oyuncuM.lambalar||[]).forEach(m=>m.visible=!ic);
@@ -3182,7 +3413,8 @@ function gzBaslat(devam){
     const kmh=Math.round(Math.abs(Z.v)*3.6), lim=gzLimit(Z.s);
     $('#gHiz').textContent=kmh; const L=$('#gLim'); L.textContent=lim; $('#gHiz').parentElement.classList.toggle('asim', kmh>lim+3);
     $('#gVit').textContent=Z.vites; $('#gPuan').textContent=Z.puan; $('#gPuan').parentElement.classList.toggle('dusuk', Z.puan<70);
-    $('#gKm').textContent=(Z.s/1000).toFixed(1).replace('.',','); $('#gIl').style.width=(Z.s/R.uz*100).toFixed(2)+'%';
+    $('#gKm').textContent=(Z.s/1000).toFixed(1).replace('.',','); $('#gIl').style.width=Math.min(100,Z.s/BIT*100).toFixed(2)+'%';
+    if(DU && DU.panel){ const rp=$('#gRakip'); if(rp){ const h=DU.panel(Z); if(rp._h!==h){ rp.innerHTML=h; rp._h=h; } } }
     const yan=Math.floor(performance.now()/350)%2===0; $('#gSinSol').classList.toggle('acik', Z.sinyal==='sol'&&yan); $('#gSinSag').classList.toggle('acik', Z.sinyal==='sag'&&yan);
     // sıradaki talimat
     let metin='';
@@ -3267,8 +3499,9 @@ function gzBaslat(devam){
       if(e.tur==='levha' && sOnce<e.s && Z.s>=e.s) bild(`<span class="gz-mini-lim">${e.limit}</span> ${esc(e.ad)} · hız sınırı ${e.limit} km/s`, 2200);
       if(e.tur==='bitis' && Z.s>=e.s && Math.abs(v)<0.5 && !Z.bitti){ rapor(true); }
     }
-    if(Z.s>=R.uz-1 && Math.abs(v)>0.5 && !Z.bitisUyari){ Z.bitisUyari=true; bild('🏁 Bitiş çizgisini geçtin, şimdi güvenle dur.', 2500); }
-    if(Z.s>R.uz+60 && !Z.bitti) rapor(true);
+    if(Z.s>=BIT-1 && Math.abs(v)>0.5 && !Z.bitisUyari){ Z.bitisUyari=true; bild('🏁 Bitiş çizgisini geçtin, şimdi güvenle dur.', 2500); }
+    if(DU && Z.s>=BIT && Math.abs(v)<0.5 && !Z.bitti) rapor(true);
+    if(Z.s>BIT+60 && !Z.bitti) rapor(true);
     if(Math.floor(Z.s/250)!==Math.floor(sOnce/250)) kaydet();
   }
   function kaza(){ Z.kazaT=Z.t; ihlal('kaza',2); Z.v=0; Z.psi=0; Z.d = gzKenar(Z.s).otoyol ? (Z.d<3.5?1.75:5.25) : 1.75; bild('💥 Çarpışma! Aracını durdur, çevreni kontrol et ve devam et.', 3000, 'kotu'); }
@@ -3277,7 +3510,9 @@ function gzBaslat(devam){
   const dongu=now=>{
     if(!Z.aktif || !document.body.contains(r.domElement)) { Z.aktif=false; return; }
     let dt=Math.min(0.05,(now-son)/1000); son=now; const dtTop=dt;
+    if(DU && DU.baslaT){ const kal=DU.baslaT-Date.now(), g=$('#gGeri'); if(kal>0){ if(g){ g.hidden=false; g.textContent=Math.ceil(kal/1000); } ciz(); hud(); animId=requestAnimationFrame(dongu); return; } if(g && !g.hidden){ g.textContent='BAŞLA!'; setTimeout(()=>{ g.hidden=true; }, 900); } DU.baslaT=0; }
     if(!Z.bitti && !document.getElementById('perde')){ while(dt>0){ const h=Math.min(dt,0.02); adim(h); aiGuncelle(h); yayaGuncelle(h); kesisenGuncelle(h); dt-=h; } kaldirimGuncelle(dtTop); }
+    if(DU && !Z.bitti){ if(Z.izT===undefined || Z.t-Z.izT>=0.5){ Z.izT=Z.t; (Z.iz ||= []).push([+Z.t.toFixed(1), Math.round(Z.s*10)/10, +Z.d.toFixed(2), +Z.psi.toFixed(3)]); } DU.tik && DU.tik(Z); }
     ciz(); hud();
     animId=requestAnimationFrame(dongu);
   };
