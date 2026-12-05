@@ -78,6 +78,11 @@ nav.alt button[aria-current="page"]{color:var(--metin);font-weight:700}
 nav.alt button[aria-current="page"] svg{color:var(--mavi)}
 
 /* Sınav */
+.ses-cubuk{position:sticky;top:48px;z-index:9;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 18px;background:#1C2228;color:#fff}
+.ses-cubuk button{font:inherit;font-size:.85rem;font-weight:700;color:#fff;background:#2C343C;border:1px solid #3B4550;border-radius:999px;padding:7px 12px;cursor:pointer}
+.ses-cubuk button[aria-pressed=true]{background:#F2C21B;color:#14181B;border-color:#F2C21B}
+.ses-cubuk #sesDurum{font-size:.85rem;color:#C9CFD4}
+.ses-cubuk #sesDurum.acik{color:#22D36F;font-weight:700}
 .sinav-ust{position:sticky;top:0;z-index:10;background:var(--asfalt);color:#fff;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
 .sure{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.15rem}
 .sure.az{color:#FF8A8A}
@@ -1215,7 +1220,7 @@ function kabuk(icerik, aktif){
   document.querySelectorAll('[data-git]').forEach(b=>b.onclick=()=>git(b.dataset.git));
   webBagla();
 }
-function git(ekran, ek){ animDurdur(); D.ekran=ekran; window.scrollTo(0,0); setTimeout(()=>reklamKose(),0);
+function git(ekran, ek){ animDurdur(); try{ if(typeof sesliDurdur==='function') sesliDurdur(); }catch(e){} D.ekran=ekran; window.scrollTo(0,0); setTimeout(()=>reklamKose(),0);
   ({ana:anaSayfa, sinav:sinavGiris, sinavAktif:sinavEkrani, sonuc:sonucEkrani, pist:pistSayfa, ders:dersSayfa, profil:profilSayfa, konu:konuEkrani, yonetim:yonetimEkrani, premium:premiumSayfa, basvurular:basvurularSayfa, egitmenPanel:egitmenPanelSayfa, analiz:analizSayfa, kayitlar:kayitlarSayfa, esonuc:esonucSayfa, egitmenler:egitmenlerSayfa, akis:akisSayfa, sikayetler:sikayetlerSayfa})[ekran](ek); }
 const avatar = () => D.kullanici?.foto ? `<span class="avatar"><img src="${esc(D.kullanici.foto)}" alt=""></span>` : `<span class="avatar">${esc((D.kullanici?.ad||'M')[0])}</span>`;
 const plaka = (d, cls='') => `<span class="plaka ${cls}"><span class="tr">TR</span><span class="no">${d}</span></span>`;
@@ -6864,6 +6869,70 @@ function konuEkrani(){
     $('#tDers').onclick=()=>{ sayfaKapat(); const m={levha:'levha',polis:'polis',tc:'tc',mt:'mt',ta:'ta',iy:'iy'}; if(!m[K.f]) return git('sinav'); dersAktif=m[K.f]; git('ders'); }; });
   $('#cik').onclick=async()=>{ await verileriKaydet(); git('sinav'); };
   if(q.anim) animSoruBaslat(q);
+  if(K.f==='duello') duelloSesli(q, cevapli);
+}
+
+/* ================== Düello: sesli soru-cevap ==================
+   Soru ve şıklar Türkçe sesle okunur; "Sesle cevapla" açıksa okuma bitince mikrofon dinler.
+   "A", "be şıkkı", "cevap ce" ya da şıkkın kendisi söylenince seçilir; cevaptan sonra "sonraki" / "devam" ile ilerlenir. */
+const SES_ANAHTAR = 'eb:duelloSes', MIK_ANAHTAR = 'eb:duelloMik';
+const sesVar = () => typeof window.speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+const mikVar = () => !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+let SESLI = { tanima: null, nesil: 0 };
+function sesliDurdur(){ SESLI.nesil++; try{ speechSynthesis.cancel(); }catch(e){} try{ SESLI.tanima && SESLI.tanima.abort(); }catch(e){} SESLI.tanima = null; }
+function sesliAyar(k, v){ if(v===undefined){ const vars=(k===SES_ANAHTAR); try{ const x=localStorage.getItem(k); return x===null ? vars : x==='1'; }catch(e){ return vars; } } try{ localStorage.setItem(k, v?'1':'0'); }catch(e){} }
+function sesliOku(metin, bitince){
+  const n = SESLI.nesil;
+  if(!sesVar() || !sesliAyar(SES_ANAHTAR)){ bitince && bitince(); return; }
+  try{ speechSynthesis.cancel(); }catch(e){}
+  const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; u.rate = 1.02;
+  const ses = (speechSynthesis.getVoices()||[]).find(v=>/^tr/i.test(v.lang)); if(ses) u.voice = ses;
+  let bitti = false; const son = () => { if(bitti || n!==SESLI.nesil) return; bitti = true; bitince && bitince(); };
+  u.onend = son; u.onerror = son;
+  speechSynthesis.speak(u);
+  setTimeout(son, Math.max(4000, metin.length * 110)); // bazı tarayıcılar onend göndermez
+}
+function sesliNormal(s){ return String(s).toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g,' ').replace(/\s+/g,' ').trim(); }
+function sesliSikBul(soz, siklar){
+  const t = ' '+sesliNormal(soz)+' ';
+  const harf = [[/\b(a|ah|aa)\b/,0],[/\b(b|be|bee)\b/,1],[/\b(c|ce|cee|ge)\b/,2],[/\b(d|de|dee)\b/,3]];
+  const ozel = t.match(/\b(şık|şıkkı|cevap|cevabı|yanıt)\b/);
+  if(t.trim().split(' ').length<=3 || ozel){ for(const [r,j] of harf) if(r.test(t) && j<siklar.length) return j; }
+  for(const [k,j] of [['birinci',0],['ikinci',1],['üçüncü',2],['dördüncü',3]]) if(t.includes(k) && j<siklar.length) return j;
+  // şık metniyle benzerlik (ortak kelime oranı)
+  let en=-1, puan=0; const sk = new Set(t.trim().split(' ').filter(w=>w.length>2));
+  siklar.forEach((s,j)=>{ const w=sesliNormal(s).split(' ').filter(x=>x.length>2); if(!w.length) return; const o=w.filter(x=>sk.has(x)).length/w.length; if(o>puan){ puan=o; en=j; } });
+  return puan>=0.5 ? en : -1;
+}
+function sesliDinle(onSonuc){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR) return;
+  try{ SESLI.tanima && SESLI.tanima.abort(); }catch(e){}
+  const r = new SR(); r.lang='tr-TR'; r.interimResults=false; r.maxAlternatives=3; SESLI.tanima=r;
+  const d = $('#sesDurum'); d && (d.textContent='🎤 Dinliyorum…', d.classList.add('acik'));
+  r.onresult = e => { const al=[...e.results[0]].map(x=>x.transcript); d && (d.textContent='“'+al[0]+'”'); onSonuc(al); };
+  r.onerror = ev => { d && (d.textContent = ev.error==='not-allowed' ? 'Mikrofon izni verilmedi' : 'Anlaşılamadı, tekrar dokun'); d && d.classList.remove('acik'); };
+  r.onend = () => { d && d.classList.remove('acik'); if(SESLI.tanima===r) SESLI.tanima=null; };
+  try{ r.start(); }catch(e){}
+}
+function duelloSesli(q, cevapli){
+  sesliDurdur();
+  if(!sesVar() && !mikVar()) return;
+  const K=D.konu, ust=document.querySelector('.sinav-ust'); if(!ust) return;
+  const bar=document.createElement('div'); bar.className='ses-cubuk';
+  bar.innerHTML = `${sesVar()?`<button type="button" id="sesAc" aria-pressed="${sesliAyar(SES_ANAHTAR)}">${sesliAyar(SES_ANAHTAR)?'🔊 Sesli okuma açık':'🔈 Sesli okuma kapalı'}</button><button type="button" id="sesTekrar" aria-label="Soruyu tekrar oku">↻ Tekrar oku</button>`:''}
+    ${mikVar()?`<button type="button" id="mikAc" aria-pressed="${sesliAyar(MIK_ANAHTAR)}">${sesliAyar(MIK_ANAHTAR)?'🎤 Sesle cevap açık':'🎤 Sesle cevap kapalı'}</button>`:''}<span id="sesDurum" aria-live="polite"></span>`;
+  ust.after(bar);
+  const oku = () => {
+    if(!cevapli) sesliOku(`Soru ${K.i+1}. ${q.metin}. ${q.siklar.map((s,j)=>HARF[j]+': '+s).join('. ')}.`, () => { if(sesliAyar(MIK_ANAHTAR) && mikVar()) dinleCevap(); });
+    else sesliOku(q.cevap===q.dogru ? 'Doğru!' : `Yanlış. Doğru cevap ${HARF[q.siklar.indexOf(q.dogru)]}: ${q.dogru}.`, () => { if(sesliAyar(MIK_ANAHTAR) && mikVar()) dinleSonraki(); });
+  };
+  const dinleCevap = () => sesliDinle(al => { for(const a of al){ const j=sesliSikBul(a, q.siklar); if(j>=0){ const b=document.querySelector(`.sik[data-j="${j}"]`); b && b.click(); return; } }
+    const d=$('#sesDurum'); d && (d.textContent='Şıkkı anlayamadım: “'+al[0]+'”. A, B, C ya da D de.'); });
+  const dinleSonraki = () => sesliDinle(al => { const t=sesliNormal(al.join(' ')); if(/sonraki|devam|geç|ileri|tamam|bitir/.test(t)){ const b=$('#ileri')||$('#bitti'); b && b.click(); } });
+  $('#sesAc') && ($('#sesAc').onclick=()=>{ const v=!sesliAyar(SES_ANAHTAR); sesliAyar(SES_ANAHTAR, v); if(!v) sesliDurdur(); konuEkrani(); });
+  $('#sesTekrar') && ($('#sesTekrar').onclick=()=>{ sesliDurdur(); oku(); });
+  $('#mikAc') && ($('#mikAc').onclick=()=>{ const v=!sesliAyar(MIK_ANAHTAR); sesliAyar(MIK_ANAHTAR, v); if(!v){ try{ SESLI.tanima && SESLI.tanima.abort(); }catch(e){} } else (cevapli ? dinleSonraki() : dinleCevap()); $('#mikAc').textContent = v?'🎤 Sesle cevap açık':'🎤 Sesle cevap kapalı'; $('#mikAc').setAttribute('aria-pressed', v); });
+  setTimeout(oku, 250);
 }
 
 
@@ -6964,7 +7033,7 @@ function profilSayfa(){
 })();
 </script>
 <link rel="stylesheet" href="../js/aracbilgi.css?v=1">
-<script src="../js/aracbilgi.js?v=2"></script>
+<script src="../js/aracbilgi.js?v=3"></script>
 <script src="../js/aracbilgi-baglan.js?v=1"></script>
 </body>
 </html>

@@ -25,9 +25,9 @@
     A: [
       { id: 'lastik', s: 'Lastiklerin havasının yeterli olup olmadığını kontrol ediniz.', h: ['mLastik'], v: 'mYan', mavi: 1, a: 'Lastik basık görünmemeli; gözle veya elle bastırarak kontrol edilir.' },
       { id: 'aku', s: 'Akünün yerini gösteriniz.', h: ['mAku'], v: 'mYan', mavi: 1, a: 'Motosiklette akü çoğunlukla selenin altındadır.' },
-      { id: 'yag', s: 'Yağ göstergesini gösteriniz. Hangi durumda tehlikelidir?', h: ['mYag'], v: 'mGidon', mavi: 1, a: 'Yağ lambası sürüşte yanarsa motor hemen durdurulmalıdır.' },
-      { id: 'hararet', s: 'Hararet göstergesini gösteriniz.', h: ['mHararet'], v: 'mGidon', mavi: 1, a: 'İbre kırmızı bölgeye (H) çıkarsa motor aşırı ısınmıştır.' },
-      { id: 'yakit', s: 'Yakıt göstergesinin yerini gösteriniz.', h: ['mYakit'], v: 'mGidon', mavi: 1, a: 'Pompa simgeli gösterge; E harfine yaklaşınca yakıt azdır.' },
+      { id: 'yag', s: 'Yağ göstergesini gösteriniz. Hangi durumda tehlikelidir?', h: ['mYag'], v: 'mPano', mavi: 1, a: 'Yağ lambası sürüşte yanarsa motor hemen durdurulmalıdır.' },
+      { id: 'hararet', s: 'Hararet göstergesini gösteriniz.', h: ['mHararet'], v: 'mPano', mavi: 1, a: 'İbre kırmızı bölgeye (H) çıkarsa motor aşırı ısınmıştır.' },
+      { id: 'yakit', s: 'Yakıt göstergesinin yerini gösteriniz.', h: ['mYakit'], v: 'mPano', mavi: 1, a: 'Pompa simgeli gösterge; E harfine yaklaşınca yakıt azdır.' },
       { id: 'far', s: 'Uzun / kısa far veya korna kumandasını gösteriniz.', h: ['mSolButon'], v: 'mGidon', mavi: 1, a: 'Sol gidondaki düğme grubunda far, korna ve sinyal kumandaları bulunur.' },
       { id: 'sinyal', s: 'Sinyal kumandasını gösteriniz.', h: ['mSolButon'], v: 'mGidon', mavi: 1, a: 'Sinyal düğmesi sol gidondadır; sağa-sola itilir, basınca söner.' },
       { id: 'onFren', s: 'Ön freni gösteriniz.', h: ['mSagManet'], v: 'mGidon', mavi: 1, a: 'Ön fren sağ gidondaki manettir.' },
@@ -105,39 +105,62 @@
       const pano = kutu(kok, 2.1, 0.22, 0.55, mat(0x2B2F35, 0.85), 0.33, 0.83, -0.8);
       kutu(kok, 2.1, 0.06, 0.62, mat(0x2A2E33, 0.6), 0.33, 0.96, -0.78);
       // Gösterge kümesi (kalkan + kadranlar)
-      const kalkan = kutu(kok, 0.64, 0.05, 0.22, mat(0x16181B, 0.7), 0, 1.16, -0.68); kutu(kok, 0.62, 0.24, 0.06, mat(0x0E1013, 0.8), 0, 1.03, -0.76);
-      const kadranD = doku(1024, 384, (x, w, h) => {
-        x.fillStyle = '#07090C'; x.fillRect(0, 0, w, h);
-        const kadran = (cx, cy, r, bas, son, etiket, kirmiziSon) => {
-          x.strokeStyle = '#2B3240'; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
-          for (let i = 0; i <= 10; i++) { const a = Math.PI * 0.75 + i / 10 * Math.PI * 1.5; x.strokeStyle = (kirmiziSon && i >= 8) ? '#E53935' : '#DDE3EA'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx + Math.cos(a) * r * .78, cy + Math.sin(a) * r * .78); x.lineTo(cx + Math.cos(a) * r * .92, cy + Math.sin(a) * r * .92); x.stroke(); }
-          x.fillStyle = '#DDE3EA'; x.font = '700 22px Arial'; x.textAlign = 'center'; x.fillText(etiket, cx, cy + r * .45);
-          const a = Math.PI * 0.75 + bas * Math.PI * 1.5; x.strokeStyle = '#FF5A2A'; x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * r * .74, cy + Math.sin(a) * r * .74); x.stroke();
-          x.fillStyle = '#333'; x.beginPath(); x.arc(cx, cy, 12, 0, 7); x.fill();
+      const kalkan = kutu(kok, 0.64, 0.04, 0.12, mat(0x16181B, 0.7), 0, 1.245, -0.74); kutu(kok, 0.62, 0.25, 0.04, mat(0x0E1013, 0.8), 0, 1.1, -0.79);
+      const kadranD = doku(2048, 768, (x0) => {
+        // Arkadan aydınlatmalı, net okunur gösterge kümesi (1024×384 mantıksal alan, 2× çözünürlük)
+        const x = x0; x.scale(2, 2); const w = 1024, h = 384;
+        const zg = x.createLinearGradient(0, 0, 0, h); zg.addColorStop(0, '#0B1118'); zg.addColorStop(1, '#05070A'); x.fillStyle = zg; x.fillRect(0, 0, w, h);
+        const kadran = (cx, cy, r, oran, max, adim, etiket, kirmiziBas) => {
+          const hl = x.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.05); hl.addColorStop(0, 'rgba(60,140,255,0.10)'); hl.addColorStop(1, 'rgba(60,140,255,0.0)');
+          x.fillStyle = hl; x.beginPath(); x.arc(cx, cy, r * 1.05, 0, Math.PI * 2); x.fill();
+          x.strokeStyle = '#3A86FF'; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); x.stroke();
+          const n = max / adim;
+          for (let i = 0; i <= n * 2; i++) {
+            const a = Math.PI * 0.75 + i / (n * 2) * Math.PI * 1.5, uzun = i % 2 === 0, kirmizi = kirmiziBas != null && i / 2 >= kirmiziBas / adim;
+            x.strokeStyle = kirmizi ? '#FF3B30' : '#FFFFFF'; x.lineWidth = uzun ? 6 : 3;
+            x.beginPath(); x.moveTo(cx + Math.cos(a) * r * (uzun ? .80 : .87), cy + Math.sin(a) * r * (uzun ? .80 : .87)); x.lineTo(cx + Math.cos(a) * r * .97, cy + Math.sin(a) * r * .97); x.stroke();
+            if (uzun) { x.fillStyle = kirmizi ? '#FF5A4F' : '#FFFFFF'; x.font = '800 26px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(i / 2 * adim), cx + Math.cos(a) * r * .63, cy + Math.sin(a) * r * .63); }
+          }
+          x.fillStyle = '#9FC4FF'; x.font = '700 22px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(etiket, cx, cy + r * .42);
+          const a = Math.PI * 0.75 + oran * Math.PI * 1.5; x.strokeStyle = '#FF6A1A'; x.lineWidth = 8; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(cx - Math.cos(a) * 14, cy - Math.sin(a) * 14); x.lineTo(cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * .9); x.stroke();
+          x.fillStyle = '#1C2430'; x.beginPath(); x.arc(cx, cy, 16, 0, 7); x.fill(); x.strokeStyle = '#FF6A1A'; x.lineWidth = 3; x.stroke();
         };
-        kadran(220, 190, 150, 0.12, 0, 'x1000 rpm', true); kadran(804, 190, 150, 0.05, 0, 'km/h');
-        // küçük: hararet (sol) ve yakıt (sağ)
+        kadran(200, 192, 172, 0.1, 8, 1, '×1000 rpm', 6); kadran(824, 192, 172, 0.0, 240, 40, 'km/h', null);
+        // küçük göstergeler: hararet (sol) ve yakıt (sağ), büyük simge + belirgin kırmızı bölge
         const kucuk = (cx, cy, oran, sol, sag, ikon) => {
-          x.strokeStyle = '#DDE3EA'; x.lineWidth = 5; x.beginPath(); x.arc(cx, cy, 52, Math.PI * 1.15, Math.PI * 1.85); x.stroke();
-          x.strokeStyle = '#E53935'; x.beginPath(); x.arc(cx, cy, 52, ikon === 'yakit' ? Math.PI * 1.15 : Math.PI * 1.72, ikon === 'yakit' ? Math.PI * 1.28 : Math.PI * 1.85); x.stroke();
-          const a = Math.PI * (1.15 + oran * 0.7); x.strokeStyle = '#FF5A2A'; x.lineWidth = 5; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * 48, cy + Math.sin(a) * 48); x.stroke();
-          x.fillStyle = '#DDE3EA'; x.font = '700 20px Arial'; x.fillText(sol, cx - 50, cy + 18); x.fillText(sag, cx + 50, cy + 18);
-          if (ikon === 'yakit') { x.fillStyle = '#DDE3EA'; x.fillRect(cx - 10, cy - 30, 18, 24); x.fillRect(cx + 9, cy - 26, 5, 14); }
-          else { x.strokeStyle = '#DDE3EA'; x.lineWidth = 4; x.beginPath(); x.moveTo(cx, cy - 34); x.lineTo(cx, cy - 8); x.stroke(); x.beginPath(); x.arc(cx, cy - 6, 6, 0, 7); x.stroke(); for (const k of [-24, -16]) { x.beginPath(); x.moveTo(cx - 12, cy + k + 6); x.lineTo(cx + 12, cy + k + 6); x.stroke(); } }
+          const R = 70; x.lineCap = 'butt';
+          x.strokeStyle = '#FFFFFF'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, R, Math.PI * 1.15, Math.PI * 1.85); x.stroke();
+          x.strokeStyle = '#FF3B30'; x.lineWidth = 9; x.beginPath(); x.arc(cx, cy, R, ikon === 'yakit' ? Math.PI * 1.15 : Math.PI * 1.70, ikon === 'yakit' ? Math.PI * 1.30 : Math.PI * 1.85); x.stroke();
+          const a = Math.PI * (1.15 + oran * 0.7); x.strokeStyle = '#FF6A1A'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a) * (R - 6), cy + Math.sin(a) * (R - 6)); x.stroke();
+          x.fillStyle = '#1C2430'; x.beginPath(); x.arc(cx, cy, 9, 0, 7); x.fill();
+          x.fillStyle = '#FFFFFF'; x.font = '800 26px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(sol, cx - R + 6, cy + 22); x.fillText(sag, cx + R - 6, cy + 22);
+          x.fillStyle = '#FFFFFF'; x.strokeStyle = '#FFFFFF';
+          if (ikon === 'yakit') { // pompa
+            x.fillRect(cx - 14, cy - 44, 22, 32); x.fillStyle = '#0B1118'; x.fillRect(cx - 10, cy - 40, 14, 9); x.fillStyle = '#FFFFFF';
+            x.lineWidth = 4; x.beginPath(); x.moveTo(cx + 8, cy - 36); x.lineTo(cx + 16, cy - 30); x.lineTo(cx + 16, cy - 16); x.stroke(); x.fillRect(cx - 18, cy - 12, 30, 5);
+          } else { // termometre + dalgalar
+            x.lineWidth = 6; x.beginPath(); x.moveTo(cx, cy - 50); x.lineTo(cx, cy - 20); x.stroke(); x.beginPath(); x.arc(cx, cy - 14, 9, 0, 7); x.fill();
+            x.lineWidth = 4; for (const k of [-38, -30]) { x.beginPath(); x.moveTo(cx + 6, cy + k); x.lineTo(cx + 16, cy + k); x.stroke(); }
+            x.lineWidth = 3; for (const s of [-1, 1]) { x.beginPath(); for (let i = 0; i <= 12; i++) { const px = cx - 24 + i * 4, py = cy - 2 + s * 0 + Math.sin(i * 1.2) * 3 + (s > 0 ? 6 : 0); i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); }
+          }
         };
-        kucuk(445, 285, 0.45, 'C', 'H', 'isi'); kucuk(580, 285, 0.62, 'E', 'F', 'yakit');
-        // uyarı lambaları şeridi: yağ (kırmızı), akü (kırmızı), motor (sarı)
-        const lam = (cx, cy, c, f) => { x.fillStyle = c; f(cx, cy); };
-        lam(470, 95, '#FF3B30', (cx, cy) => { x.beginPath(); x.ellipse(cx, cy, 30, 12, 0, 0, 7); x.fill(); x.fillRect(cx + 22, cy - 16, 22, 8); x.beginPath(); x.moveTo(cx - 30, cy - 4); x.lineTo(cx - 46, cy - 14); x.lineTo(cx - 44, cy - 2); x.fill(); x.beginPath(); x.arc(cx + 48, cy + 14, 4, 0, 7); x.fill(); });
-        lam(560, 95, '#FF3B30', (cx, cy) => { x.fillRect(cx - 22, cy - 12, 44, 26); x.fillStyle = '#07090C'; x.font = '800 18px Arial'; x.fillText('−  +', cx, cy + 8); });
-        lam(625, 95, '#FFB300', (cx, cy) => { x.fillRect(cx - 20, cy - 12, 40, 24); x.fillRect(cx - 28, cy - 6, 8, 12); });
+        kucuk(425, 290, 0.45, 'C', 'H', 'isi'); kucuk(600, 290, 0.62, 'E', 'F', 'yakit');
+        // uyarı lambaları (yanık): yağ (kırmızı), akü (kırmızı), motor arıza (sarı) — parlak ve büyük
+        const parla = (cx, cy, c) => { const g = x.createRadialGradient(cx, cy, 4, cx, cy, 48); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00'); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 48, 0, 7); x.fill(); x.fillStyle = c; x.strokeStyle = c; };
+        parla(462, 92, '#FF3B30'); // yağ kabı (yağdanlık)
+        x.beginPath(); x.ellipse(462, 96, 34, 14, 0, 0, 7); x.fill(); x.fillRect(452, 72, 14, 12); x.fillRect(490, 86, 26, 7);
+        x.beginPath(); x.moveTo(428, 92); x.lineTo(410, 78); x.lineTo(412, 96); x.fill(); x.beginPath(); x.arc(522, 104, 5, 0, 7); x.fill();
+        parla(568, 92, '#FF3B30'); x.fillRect(542, 78, 52, 30); x.fillRect(548, 70, 10, 8); x.fillRect(578, 70, 10, 8);
+        x.fillStyle = '#0B1118'; x.font = '900 22px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('−   +', 568, 94);
+        parla(640, 92, '#FFB300'); x.fillRect(620, 80, 40, 26); x.fillRect(610, 86, 10, 12); x.fillRect(660, 84, 8, 16); x.fillRect(632, 72, 16, 8);
       });
       const kadran = new T.Mesh(new T.PlaneGeometry(0.56, 0.21), new T.MeshBasicMaterial({ map: kadranD, toneMapped: false }));
-      kadran.position.set(0, 1.035, -0.728); kadran.rotation.x = -0.12; kok.add(kadran);
+      kadran.position.set(0, 1.1, -0.728); kadran.rotation.x = -0.12; kok.add(kadran);
       isaretle('devir', kadran);
       // hedeflenebilir görünmez bölgeler (kadran üzerindeki küçük göstergeler)
-      const bolge = (id, u, v, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ visible: false })); m.position.set(-0.28 + u * 0.56, 1.035 + (0.5 - v) * 0.21 * Math.cos(0.12), -0.726 + (0.5 - v) * 0.21 * Math.sin(0.12)); m.rotation.x = -0.12; kok.add(m); isaretle(id, m); return m; };
-      bolge('hararet', 445 / 1024, 270 / 384, 0.07, 0.06); bolge('yakit', 580 / 1024, 270 / 384, 0.07, 0.06); bolge('yagIsik', 470 / 1024, 95 / 384, 0.05, 0.035);
+      const bolge = (id, u, v, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ visible: false })); m.position.set(-0.28 + u * 0.56, 1.1 + (0.5 - v) * 0.21 * Math.cos(0.12), -0.726 + (0.5 - v) * 0.21 * Math.sin(0.12)); m.rotation.x = -0.12; kok.add(m); isaretle(id, m); return m; };
+      bolge('hararet', 425 / 1024, 262 / 384, 0.085, 0.07); bolge('yakit', 600 / 1024, 262 / 384, 0.085, 0.07); bolge('yagIsik', 462 / 1024, 92 / 384, 0.06, 0.04);
       bolge('hiz', 804 / 1024, 0.5, 0.17, 0.19);
       // Direksiyon
       const dr = new T.Group(); dr.position.set(0, agir ? 0.86 : 0.8, agir ? -0.34 : -0.4); dr.rotation.x = agir ? -1.05 : -0.42; kok.add(dr);
@@ -361,7 +384,7 @@
     const ky = grup === 'C' ? 1.15 : 0;
     const V = (x, y, z) => new T.Vector3(x, y, z);
     const BAKIS = {
-      pano: { k: V(0, 1.24 + ky, 0.12), h: V(0, 1.02 + ky, -0.73), f: 46 },
+      pano: { k: V(0, 1.24 + ky, 0.12), h: V(0, 1.02 + ky, -0.73), f: 46, gosterge: { mer: V(0, 1.095 + ky, -0.728), yon: V(0, 0.22, 1), gen: [0.62, 0.38] } },
       direksiyon: { k: V(0, 1.22 + ky, 0.2), h: V(0.0, 0.8 + ky, -0.45), f: 60 },
       tavan: { k: V(0.05, 1.12 + ky, 0.25), h: V(0.32, 1.35 + ky, -0.5), f: 62 },
       kapi: { k: V(0.05, 1.15 + ky, 0.25), h: V(-0.45, 0.95 + ky, -0.45), f: 70 },
@@ -370,6 +393,7 @@
       bagaj: { k: V(-10, 1.75, 1.55), h: V(-10, 0.55, 0.0), f: 55 },
       lastik: { k: null, h: null, f: 55 },
       mGidon: { k: V(0, 1.42, 0.62), h: V(0, 0.98, -0.2), f: 62 },
+      mPano: { k: V(0, 1.36, 0.22), h: V(0, 1.12, -0.12), f: 40, gosterge: { mer: V(0, 1.12, -0.12), yon: V(0, 0.52, 0.85), gen: [0.34, 0.24] } },
       mYan: { k: V(8.1, 0.95, -2.3), h: V(8.0, 0.5, 0), f: 50 },
       mSag: { k: V(8.3, 0.85, 1.6), h: V(8.15, 0.35, 0.1), f: 50 },
       genel: { k: V(0, 1.2 + ky, 0.22), h: V(0, 0.95 + ky, -0.8), f: 64 },
@@ -395,7 +419,13 @@
     function git(ad, ani = true) {
       const b0 = BAKIS[ad] || BAKIS.genel; if (!b0.k) return;
       const dis = ['lastik', 'mYan', 'mSag', 'kaput', 'bagaj', 'mGidon'].includes(ad), dar = kam.aspect < 0.8;
-      const b = { h: b0.h, k: dar && dis ? b0.h.clone().add(b0.k.clone().sub(b0.h).multiplyScalar(1.75)) : b0.k, f: dar && !dis ? Math.min(86, b0.f + 18) : b0.f };
+      let b = { h: b0.h, k: dar && dis ? b0.h.clone().add(b0.k.clone().sub(b0.h).multiplyScalar(1.75)) : b0.k, f: dar && !dis ? Math.min(86, b0.f + 18) : b0.f };
+      if (b0.gosterge) {
+        // Gösterge yüzünü ekrana sığdır (yatay ekranda tam genişlik, dikey ekranda orta bölüm); kamera yüzün tam önünden bakar
+        const G = b0.gosterge, f = 40, yatay = Math.atan(Math.tan(f * Math.PI / 360) * kam.aspect), gen = kam.aspect < 1 ? G.gen[1] : G.gen[0];
+        const d = Math.min(1.0, Math.max(0.3, gen / 2 / Math.tan(yatay)));
+        b = { h: G.mer.clone(), k: G.mer.clone().add(G.yon.clone().normalize().multiplyScalar(d)), f };
+      }
       const k0 = kam.position.clone(), h0 = hedefBak ? hedefBak.clone() : b.h.clone(), f0 = kam.fov;
       if (!ani) { kam.position.copy(b.k); hedefBak = b.h.clone(); kam.fov = b.f; kam.lookAt(hedefBak); kam.updateProjectionMatrix(); return; }
       const t0 = performance.now(), sure = 900;
