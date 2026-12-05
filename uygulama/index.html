@@ -606,6 +606,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 
 /* ---- güzergah giriş haritası ---- */
 .gz-harita{margin:12px 18px 0}
+.plaket-kart{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF4D1,#F7D774);color:#2A1C08;border-radius:16px;padding:12px 14px;margin:0 0 12px;box-shadow:0 4px 14px rgba(201,151,28,.25)}
+.plaket-kart>span{font-size:2rem}.plaket-kart div{flex:1;display:flex;flex-direction:column;gap:2px}.plaket-kart small{color:#5A4510}
+.sampiyon-satir{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--cizgi)}
+.sampiyon-satir>span{display:flex;flex-wrap:wrap;gap:6px}
+.sampiyon{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--cizgi);background:var(--yuzey);color:inherit;border-radius:999px;padding:6px 12px;cursor:pointer}.sampiyon small{color:var(--soluk);margin-left:4px}
 .gz-rakip{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);background:rgba(20,24,27,.82);color:#fff;font-weight:700;font-size:.85rem;padding:6px 12px;border-radius:999px;white-space:nowrap;z-index:3}
 .gz-rakip small{color:#9FC4FF;font-weight:600;margin-left:6px}
 .gz-geri{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(3rem,14vw,7rem);font-weight:900;color:#F2C21B;text-shadow:0 6px 24px rgba(0,0,0,.6);z-index:5;pointer-events:none}
@@ -2737,6 +2742,7 @@ function guzergahCiz(){
       </div>
     </div>`;
   $('#pistIc').insertAdjacentHTML('beforeend', gzdBlokHTML()); gzdBlokBagla();
+  if(D.kullanici?.uid) gzSampiyonlar().then(S=>{ const uid=D.kullanici.uid; for(const r of GZ_ROTALAR){ const i=(S[r.id]||[]).findIndex(e=>e.uid===uid); if(i>=0 && document.getElementById('gzHarita') && !document.getElementById('plkDuyuru')){ const e=S[r.id][i]; $('.gz-harita')?.insertAdjacentHTML('beforebegin', `<button class="plaket-kart" id="plkDuyuru" style="width:100%;text-align:left;border:0;cursor:pointer"><span aria-hidden="true">🏅</span><div><b>Geçen hafta ${esc(r.ad)} güzergahında ${i+1}. oldun!</b><small>Plaketini görmek için dokun.</small></div></button>`); $('#plkDuyuru').onclick=()=>plaketGoster({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta:haftaAraligi(Date.now()-7*864e5), hk:haftaOnceki()}); return; } } }).catch(()=>{});
   $('#gzYeni').onclick=()=>{ GZ.duel=null; gzBaslat(null); };
   $('#gzDevam') && ($('#gzDevam').onclick=()=>{ GZ.duel=null; gzBaslat(kayit); });
   document.querySelectorAll('[data-rota]').forEach(b=>b.onclick=()=>{ gzRotaSec(b.dataset.rota); guzergahCiz(); });
@@ -6782,6 +6788,87 @@ async function gzSiraGonder(puan, sure){
   const sh=(typeof sehirim==='function' && sehirim()) || '';
   try{ await fsYaz(`siralama/${hk}/gz-${GZ_TANIM.id}/${D.kullanici.uid}`, {ad:kisaAd(D.kullanici.ad), sehir:sh, puan:Math.max(0,Math.round(puan)), sure:Math.round(sure), guncel:Date.now()}); }catch(x){}
 }
+
+/* ---- Haftalık güzergah şampiyonu plaketi ----
+   Her güzergahta geçen haftanın ilk 3'üne (puan, eşitlikte süre) indirilebilir bir plaket görseli. */
+const haftaOnceki = () => haftaKodu(Date.now()-7*864e5);
+function haftaAraligi(t){ const d=new Date(t); d.setHours(0,0,0,0); const pzt=new Date(d); pzt.setDate(d.getDate()-((d.getDay()+6)%7)); const paz=new Date(pzt); paz.setDate(pzt.getDate()+6);
+  const f=x=>x.toLocaleDateString('tr-TR',{day:'numeric',month:'long'}); return `${f(pzt)} – ${f(paz)} ${paz.getFullYear()}`; }
+const _sampiyonOnbellek = {};
+async function gzSampiyonlar(){
+  const hk=haftaOnceki(); if(_sampiyonOnbellek[hk]) return _sampiyonOnbellek[hk];
+  const out={};
+  await Promise.all(GZ_ROTALAR.map(async r=>{ try{
+    const x = await fetch(`${FS_URL}/siralama/${hk}:runQuery`, {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'gz-'+r.id}], orderBy:[{field:{fieldPath:'puan'},direction:'DESCENDING'}], limit:20}})});
+    const j = await x.json();
+    out[r.id] = (j||[]).filter(e=>e.document).map(e=>Object.assign({uid:e.document.name.split('/').pop()}, fsBelge(e.document)))
+      .sort((a,b)=>(b.puan-a.puan)||((a.sure||1e9)-(b.sure||1e9))).slice(0,3);
+  }catch(e){ out[r.id]=[]; } }));
+  return _sampiyonOnbellek[hk]=out;
+}
+const PLAKET_RENK = [ ['#F7D774','#C9971C','#8A6410','ALTIN'], ['#E9EDF1','#A9B3BD','#6B7781','GÜMÜŞ'], ['#F0B98A','#B87333','#7A4A1E','BRONZ'] ];
+function plaketGorsel(k){ // k: {ad, sehir, puan, sure, sira, rota, hafta}
+  return new Promise(res=>{
+    const W=1080, H=1350, c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+    const [a1,a2,a3,madde]=PLAKET_RENK[Math.min(2,k.sira-1)];
+    // ahşap zemin
+    const ah=x.createLinearGradient(0,0,W,H); ah.addColorStop(0,'#5A3A22'); ah.addColorStop(.5,'#7A5032'); ah.addColorStop(1,'#4A2E1A'); x.fillStyle=ah; x.fillRect(0,0,W,H);
+    for(let i=0;i<70;i++){ x.strokeStyle=`rgba(30,15,5,${0.05+Math.random()*0.08})`; x.lineWidth=1+Math.random()*3; x.beginPath(); const y=Math.random()*H; x.moveTo(0,y); x.bezierCurveTo(W*.3,y+Math.random()*40-20,W*.7,y+Math.random()*40-20,W,y+Math.random()*30-15); x.stroke(); }
+    const yuv=(px,py,w,h,r)=>{ x.beginPath(); x.moveTo(px+r,py); x.arcTo(px+w,py,px+w,py+h,r); x.arcTo(px+w,py+h,px,py+h,r); x.arcTo(px,py+h,px,py,r); x.arcTo(px,py,px+w,py,r); x.closePath(); };
+    // metal levha
+    x.save(); x.shadowColor='rgba(0,0,0,.55)'; x.shadowBlur=40; x.shadowOffsetY=16; yuv(90,110,W-180,H-220,36);
+    const mg=x.createLinearGradient(0,110,0,H-110); mg.addColorStop(0,a1); mg.addColorStop(.45,a2); mg.addColorStop(.55,a1); mg.addColorStop(1,a2); x.fillStyle=mg; x.fill(); x.restore();
+    yuv(118,138,W-236,H-276,26); x.strokeStyle=a3; x.lineWidth=6; x.stroke();
+    yuv(134,154,W-268,H-308,20); x.strokeStyle='rgba(255,255,255,.55)'; x.lineWidth=2; x.stroke();
+    // vidalar
+    for(const [vx,vy] of [[150,170],[W-150,170],[150,H-170],[W-150,H-170]]){ const vg=x.createRadialGradient(vx-4,vy-4,2,vx,vy,14); vg.addColorStop(0,'#fff'); vg.addColorStop(1,a3); x.fillStyle=vg; x.beginPath(); x.arc(vx,vy,13,0,7); x.fill(); x.strokeStyle='rgba(0,0,0,.45)'; x.lineWidth=3; x.beginPath(); x.moveTo(vx-7,vy-7); x.lineTo(vx+7,vy+7); x.stroke(); }
+    const yaz=(t,y,boy,agirlik=800,renk='#2A1C08',iz=0)=>{ x.font=`${agirlik} ${boy}px Poppins, Arial, sans-serif`; x.textAlign='center'; x.textBaseline='middle'; if(iz){ x.fillStyle='rgba(255,255,255,.55)'; x.fillText(t,W/2,y+2); } x.fillStyle=renk; x.fillText(t,W/2,y); };
+    const ciz=(logo)=>{
+      if(logo){ const lw=150, lh=lw*logo.height/logo.width; x.drawImage(logo, W/2-lw/2, 205, lw, lh); }
+      yaz('EHLİYET BENDE', 395, 38, 800, '#2A1C08', 1);
+      yaz('HAFTANIN GÜZERGAH', 470, 56, 900, '#1E1404', 1); yaz('ŞAMPİYONU', 535, 56, 900, '#1E1404', 1);
+      // madalya şeridi
+      x.fillStyle=a3; yuv(W/2-170, 585, 340, 64, 32); x.fill(); yaz(`${k.sira}. · ${madde}`, 617, 34, 900, '#FFF8E6');
+      // isim
+      let boy=86; x.font=`900 ${boy}px Poppins, Arial`; while(x.measureText(k.ad).width>W-320 && boy>48){ boy-=4; x.font=`900 ${boy}px Poppins, Arial`; }
+      yaz(k.ad, 735, boy, 900, '#140C02', 1);
+      if(k.sehir) yaz(k.sehir, 805, 36, 700, '#3A2A10');
+      x.strokeStyle=a3; x.lineWidth=3; x.beginPath(); x.moveTo(260,860); x.lineTo(W-260,860); x.stroke();
+      yaz(k.rota, 915, 44, 800, '#1E1404', 1);
+      yaz(`${k.puan} puan${k.sure?` · ${Math.floor(k.sure/60)} dk ${String(k.sure%60).padStart(2,'0')} sn`:''}`, 985, 40, 700, '#2A1C08');
+      yaz(k.hafta, 1055, 32, 600, '#3A2A10');
+      yaz('ehliyetbende.com', H-215, 28, 700, '#3A2A10');
+      c.toBlob(b=>res({blob:b, url:URL.createObjectURL(b)}), 'image/png');
+    };
+    const im=new Image(); im.onload=()=>ciz(im); im.onerror=()=>ciz(null); im.src = (typeof WEB!=='undefined' && WEB) ? '../gorsel/ikon.png?v=2' : 'logo.png';
+  });
+}
+async function plaketGoster(k){
+  yukleniyor('Plaket hazırlanıyor');
+  const p=await plaketGorsel(k), dosya=`ehliyet-bende-plaket-${k.rotaId}-${k.hk}.png`;
+  sayfaAc(`<h2>🏅 Plaketin</h2><img src="${p.url}" alt="Haftanın güzergah şampiyonu plaketi: ${esc(k.ad)}, ${esc(k.rota)}, ${k.sira}. sıra" style="width:100%;border-radius:16px;display:block;margin:8px 0 12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a class="btn ana" download="${dosya}" href="${p.url}" id="plkIndir" style="text-decoration:none;display:flex;align-items:center;justify-content:center">İndir</a><button class="btn koyu" id="plkPay">Paylaş</button></div>
+    <button class="btn cerceve tam" style="margin-top:8px" onclick="sayfaKapat()">Kapat</button>`);
+  $('#plkPay').onclick=async()=>{ const f=new File([p.blob], dosya, {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ try{ await navigator.share({files:[f], title:'Haftanın güzergah şampiyonu', text:`Ehliyet Bende'de ${k.rota} güzergahında haftanın ${k.sira}.'si oldum! ehliyetbende.com`}); return; }catch(e){ if(e?.name==='AbortError') return; } }
+    if(window.YolHakkiAndroid?.gorselKaydet){ try{ const r=new FileReader(); r.onload=()=>YolHakkiAndroid.gorselKaydet(dosya, String(r.result).split(',')[1]); r.readAsDataURL(p.blob); bilgiNotu('Plaket kaydedildi.'); return; }catch(e){} }
+    $('#plkIndir').click(); };
+}
+async function sampiyonBlok(kutu){
+  if(!kutu) return; kutu.innerHTML='<p class="soluk">Geçen haftanın şampiyonları yükleniyor…</p>';
+  const S=await gzSampiyonlar(), hk=haftaOnceki(), hafta=haftaAraligi(Date.now()-7*864e5), uid=D.kullanici?.uid;
+  const benim=[]; let satir='';
+  for(const r of GZ_ROTALAR){ const l=S[r.id]||[]; if(!l.length) continue;
+    l.forEach((e,i)=>{ if(uid && e.uid===uid) benim.push({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:i+1, rota:r.ad, rotaId:r.id, hafta, hk}); });
+    satir+=`<div class="sampiyon-satir"><b>${esc(r.ad)}</b><span>${l.map((e,i)=>`<button class="sampiyon" data-pr="${r.id}" data-pi="${i}" aria-label="${i+1}. ${esc(e.ad)} plaketi">${['🥇','🥈','🥉'][i]} ${esc(e.ad)} <small>${e.puan}</small></button>`).join('')}</span></div>`; }
+  kutu.innerHTML = `${benim.length?`<div class="plaket-kart"><span aria-hidden="true">🏅</span><div><b>Tebrikler! Geçen hafta ${benim.map(b=>`${esc(b.rota)} güzergahında ${b.sira}.`).join(', ')} oldun.</b><small>Plaketin hazır; indirip paylaşabilirsin.</small></div><button class="btn ana" id="plkBenim">Plaketim</button></div>`:''}
+    <h3 style="margin:6px 0 4px">🏆 Geçen haftanın şampiyonları</h3><p class="soluk" style="margin:0 0 8px">${hafta} · her güzergahta ilk 3'e plaket. Bir isme dokununca plaketi görürsün.</p>
+    ${satir || '<p class="soluk">Geçen hafta güzergah yarışmasına katılan olmadı. Bu hafta ilk sen ol!</p>'}`;
+  $('#plkBenim') && ($('#plkBenim').onclick=()=>plaketGoster(benim[0]));
+  kutu.querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>{ const r=GZ_ROTALAR.find(x=>x.id===b.dataset.pr), e=S[r.id][+b.dataset.pi]; plaketGoster({ad:e.ad, sehir:e.sehir, puan:e.puan, sure:e.sure, sira:+b.dataset.pi+1, rota:r.ad, rotaId:r.id, hafta, hk}); });
+}
+
 /* ---- sıralama ekranı ---- */
 const siraD = { sekme:'tr' };
 siraD.rota = 'klasik';
@@ -6790,7 +6877,7 @@ async function siralamaSayfa(){
   kabuk(`
   <section class="yol"><h1>Haftalık sıralama</h1><p style="margin-top:6px;color:#C9CFD4">${siraD.sekme==='gz' ? 'Güzergah yarışması: her güzergahta haftanın en yüksek puanı. Sıralama her pazartesi sıfırlanır.' : 'Bu hafta doğru cevapladığın her soru 1 puan. Sıralama her pazartesi sıfırlanır.'}</p></section>
   <div class="sekmeler" role="tablist"><button role="tab" data-sk="tr" aria-selected="${siraD.sekme==='tr'}">🇹🇷 Türkiye</button><button role="tab" data-sk="il" aria-selected="${siraD.sekme==='il'}">📍 ${s?esc(s):'Şehrim'}</button><button role="tab" data-sk="gz" aria-selected="${siraD.sekme==='gz'}">🚗 Güzergah</button></div>
-  ${siraD.sekme==='gz' ? `<div class="pad"><p class="soluk" style="margin:4px 0 8px">Trafik güzergahını bitirdiğinde o güzergahtaki en iyi puanın bu haftanın yarışmasına girer. Eşit puanda kısa süre öne geçer.</p><div class="gz-rotalar" role="tablist" aria-label="Güzergah">${GZ_ROTALAR.map(r=>`<button role="tab" data-gzr="${r.id}" aria-selected="${r.id===siraD.rota}"><b>${r.ad}</b><small>${r.bolge[r.bolge.length-1][1]/1000} km</small></button>`).join('')}</div></div>` : ''}
+  ${siraD.sekme==='gz' ? `<div class="pad"><p class="soluk" style="margin:4px 0 8px">Trafik güzergahını bitirdiğinde o güzergahtaki en iyi puanın bu haftanın yarışmasına girer. Eşit puanda kısa süre öne geçer.</p><div class="gz-rotalar" role="tablist" aria-label="Güzergah">${GZ_ROTALAR.map(r=>`<button role="tab" data-gzr="${r.id}" aria-selected="${r.id===siraD.rota}"><b>${r.ad}</b><small>${r.bolge[r.bolge.length-1][1]/1000} km</small></button>`).join('')}</div></div><div class="blok sampiyonlar" id="sampiyonKutu"></div>` : ''}
   <div class="blok sira-ben"><div class="satir ara"><span>${siraD.sekme==='gz' ? 'Bu hafta bu güzergahtaki en iyi puanın' : 'Bu haftaki puanın'}</span><b class="sira-puan">${siraD.sekme==='gz' ? (()=>{ try{ const e=JSON.parse(localStorage.getItem('eb:gzHafta:'+siraD.rota)||'null'); return e && e.hafta===haftaKodu() ? e.puan : '—'; }catch(x){ return '—'; } })() : h.puan}</b></div>
     ${!google ? `<p class="soluk" style="margin-top:6px">Sıralamada görünmek için Google ile giriş yap.</p><button class="btn google tam" style="margin-top:10px;border:2px solid var(--cizgi)" id="sGiris">${GICON} Google ile giriş yap</button>`
       : !katil ? `<p class="soluk" style="margin-top:6px">Katılırsan adının kısaltması (ör. ${esc(kisaAd(D.kullanici.ad))}), şehrin ve haftalık puanın sıralamada herkese görünür. İstediğin zaman çıkabilirsin.</p><button class="btn ana tam" style="margin-top:10px" id="sKatil">Sıralamaya katıl</button>`
@@ -6798,6 +6885,7 @@ async function siralamaSayfa(){
   </div>
   <div class="blok" id="siraListe"><p class="soluk">Sıralama yükleniyor…</p></div>`, 'siralama');
   document.querySelectorAll('[data-gzr]').forEach(b=>b.onclick=()=>{ siraD.rota=b.dataset.gzr; siralamaSayfa(); });
+  if(siraD.sekme==='gz') sampiyonBlok($('#sampiyonKutu'));
   document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ if(b.dataset.sk==='il' && !s){ return typeof sehirSec==='function' ? sehirSec(()=>{ siraD.sekme='il'; siralamaSayfa(); }) : bilgiNotu('Önce Eğitmenler bölümünden şehrini seç.'); } siraD.sekme=b.dataset.sk; siralamaSayfa(); });
   $('#sGiris') && ($('#sGiris').onclick=googleGiris);
   $('#sKatil') && ($('#sKatil').onclick=async()=>{ try{ localStorage.setItem(SIRA_KATIL,'1'); }catch(e){} const ok=await siraGonder(); if(!ok) bilgiNotu('Sıralamaya şu an bağlanılamadı, birazdan tekrar dener.'); siralamaSayfa(); });
