@@ -606,7 +606,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 
 /* ---- güzergah giriş haritası ---- */
 .gz-harita{margin:12px 18px 0}
-.gz-harita svg{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.gz-harita svg,.gz-harita canvas{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.gz-rotalar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.gz-rotalar button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:2px;font:inherit;text-align:left;padding:9px 14px;border-radius:14px;border:1.5px solid var(--cizgi,#D5D9DD);background:var(--yuzey,#fff);color:inherit;cursor:pointer}
+.gz-rotalar button b{font-size:.92rem}.gz-rotalar button small{color:var(--soluk);font-size:.78rem}
+.gz-rotalar button[aria-selected=true]{background:#14181B;color:#fff;border-color:#14181B}.gz-rotalar button[aria-selected=true] small{color:#F2C21B}
 @media (prefers-reduced-motion:reduce){.gz-harita .gz-arac{display:none}}
 /* ---- taşan yatay satırlar için solma ipucu ---- */
 .sekmeler.kay-sag,.adimlar.kay-sag{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
@@ -2578,16 +2582,27 @@ function simCiz(){
    3D görüntü s etrafındaki ~1,2 km için parça parça üretilir; fizik ve kurallar s/d üzerinde çalışır.
    Bölgeler: şehir (50) → çevre yolu (70) → şehirlerarası (90) → köy geçişi (50) → şehirlerarası (90)
    → otoyol (120) → şehre dönüş (50). Okul bölgelerinde sınır 30. */
-const GZ_BOLGE = [
-  [0, 6000, 'sehir', 50, 'Şehir merkezi'],
-  [6000, 14000, 'cevre', 70, 'Çevre yolu'],
-  [14000, 22000, 'kir', 90, 'Şehirlerarası yol'],
-  [22000, 23500, 'koy', 50, 'Köy geçişi'],
-  [23500, 30000, 'kir', 90, 'Şehirlerarası yol'],
-  [30000, 44000, 'otoyol', 120, 'Otoyol'],
-  [44000, 50000, 'sehir', 50, 'Şehre dönüş'] ];
-const GZ_OKUL = [[2200, 2800], [47000, 47600]];
-const GZ_UZ = 50000, GZ_DS = 2;
+// Güzergah seçenekleri: her biri bölge dizisi, okul bölgeleri, hemzemin geçitler ve viraj karakteri tanımlar
+const GZ_ROTALAR = [
+  { id:'klasik', ad:'Şehir–Otoyol', alt:'Şehir, çevre yolu, şehirlerarası, köy ve otoyol', seed:20261114, viraj:0,
+    bolge:[[0,6000,'sehir',50,'Şehir merkezi'],[6000,14000,'cevre',70,'Çevre yolu'],[14000,22000,'kir',90,'Şehirlerarası yol'],[22000,23500,'koy',50,'Köy geçişi'],[23500,30000,'kir',90,'Şehirlerarası yol'],[30000,44000,'otoyol',120,'Otoyol'],[44000,50000,'sehir',50,'Şehre dönüş']],
+    okul:[[2200,2800],[47000,47600]], tren:[18300] },
+  { id:'otoyol', ad:'Otoyol ağırlıklı', alt:'Kısa şehir içi, 30 km otoyol, çevre yolundan dönüş', seed:7301, viraj:1,
+    bolge:[[0,4000,'sehir',50,'Şehir merkezi'],[4000,9000,'cevre',70,'Çevre yolu'],[9000,40000,'otoyol',120,'Otoyol'],[40000,45000,'cevre',70,'Çevre yolu'],[45000,50000,'sehir',50,'Şehre dönüş']],
+    okul:[[1500,2100],[47200,47800]], tren:[] },
+  { id:'dag', ad:'Virajlı dağ yolu', alt:'Keskin virajlar ve serpantinler, iki köy, hemzemin geçit', seed:4417, viraj:1,
+    bolge:[[0,5000,'sehir',50,'Şehir merkezi'],[5000,11000,'kir',90,'Şehirlerarası yol'],[11000,12500,'koy',50,'Köy geçişi'],[12500,26000,'dag',60,'Dağ yolu'],[26000,27500,'koy',50,'Yayla köyü'],[27500,36000,'dag',60,'Dağ yolu'],[36000,44000,'kir',90,'Şehirlerarası yol'],[44000,50000,'sehir',50,'Şehre dönüş']],
+    okul:[[2500,3100],[11500,12000]], tren:[8200] },
+  { id:'sehir', ad:'Şehir içi yoğun', alt:'Bol ışık, DUR, yaya geçidi ve üç okul bölgesi', seed:9902, viraj:1,
+    bolge:[[0,10000,'sehir',50,'Şehir merkezi'],[10000,15000,'cevre',70,'Çevre yolu'],[15000,25000,'sehir',50,'Şehir merkezi']],
+    okul:[[2000,2600],[7000,7600],[19000,19600]], tren:[12600] },
+  { id:'koy', ad:'Köyler arası', alt:'Virajlı şehirlerarası yolda dört köy, iki hemzemin geçit', seed:3125, viraj:1,
+    bolge:[[0,4000,'sehir',50,'Şehir merkezi'],[4000,12000,'kir',90,'Şehirlerarası yol'],[12000,13500,'koy',50,'Köy geçişi'],[13500,21000,'kir',90,'Şehirlerarası yol'],[21000,22500,'koy',50,'Köy geçişi'],[22500,30000,'kir',90,'Şehirlerarası yol'],[30000,31500,'koy',50,'Köy geçişi'],[31500,38000,'kir',90,'Şehirlerarası yol'],[38000,39500,'koy',50,'Köy geçişi'],[39500,46000,'kir',90,'Şehirlerarası yol'],[46000,50000,'sehir',50,'Şehre dönüş']],
+    okul:[[1800,2400],[12500,13000],[30500,31000]], tren:[9000,26000] } ];
+let GZ_TANIM = GZ_ROTALAR[0], GZ_BOLGE = GZ_TANIM.bolge, GZ_OKUL = GZ_TANIM.okul;
+let GZ_UZ = 50000; const GZ_DS = 2;
+function gzRotaSec(id){ const t=GZ_ROTALAR.find(r=>r.id===id)||GZ_ROTALAR[0]; if(t===GZ_TANIM && GZ_ROTA) return t; GZ_TANIM=t; GZ_BOLGE=t.bolge; GZ_OKUL=t.okul; GZ_UZ=t.bolge[t.bolge.length-1][1]; GZ_ROTA=null; try{ localStorage.setItem('eb:gzRota', t.id); }catch(e){} return t; }
+function gzKayitAnahtar(){ return GZ_TANIM.id==='klasik' ? 'eb:gz' : 'eb:gz:'+GZ_TANIM.id; }
 const GZ_CEZA = {
   kirmizi:   [20, 'Kırmızı ışıkta geçtin'],
   dur:       [10, 'DUR levhasında tam durmadın'],
@@ -2617,41 +2632,51 @@ function gzKenar(s){ const t=gzBolge(s)[2]; return t==='otoyol' ? {sol:-0.6, sag
 let GZ_ROTA = null;
 function gzRotaKur(){
   if(GZ_ROTA) return GZ_ROTA;
-  const R = gzRastgele(20261114), ara=(a,b)=>a+(b-a)*R();
+  const R = gzRastgele(GZ_TANIM.seed), ara=(a,b)=>a+(b-a)*R(), V=GZ_TANIM.viraj;
   const parca=[], olay=[]; let s=0;
   const duz = L => { parca.push([s, L, 0]); s+=L; };
   const yay = (Rr, aci, yon) => { const L=Rr*aci; parca.push([s, L, yon/Rr]); s+=L; };
-  let kavsakNo=0, sonDonus='sol';
+  let kavsakNo=0, sonDonus='sol', sonViraj=1;
   const kavsak = (kontrol, donus) => { olay.push({s, tur:'kavsak', kontrol, donus, faz:(kavsakNo++*7.3)%22}); if(donus) yay(14, Math.PI/2, donus==='sag'?1:-1); else duz(14); };
+  const virajYon = () => (sonViraj = R()<0.7 ? -sonViraj : sonViraj);
   for(const [b0,b1,tip] of GZ_BOLGE){
     while(s < b1-40){
       const kalan=b1-s;
       if(tip==='sehir'){
         const L=Math.min(kalan-30, ara(170,320)); if(L<60){ duz(kalan); break; }
-        if(R()<0.8 && L>110) olay.push({s:s+L*0.5, tur:'yaya'});
-        duz(L);
+        if(R()<0.97 && L>100) olay.push({s:s+L*0.5, tur:'yaya'});
+        if(V && L>200 && R()<0.35){ duz(L*0.45); yay(ara(140,260), ara(0.12,0.3), virajYon()); duz(Math.max(20, L*0.55 - 40)); }
+        else duz(L);
         const k = ['isik','dur','isik','yok','isik','dur'][Math.floor(R()*6)];
-        const dn = R()<0.42 ? (sonDonus = sonDonus==='sag'?'sol':'sag') : null;
+        const dn = R()<(V?0.5:0.42) ? (sonDonus = sonDonus==='sag'?'sol':'sag') : null;
         kavsak(k, dn);
       } else if(tip==='cevre'){
-        duz(Math.min(kalan, ara(350,700)));
-        if(s<b1-300){ if(R()<0.45) kavsak('isik', null); else { olay.push({s:s+40, tur:'yaya'}); yay(ara(300,500), ara(0.25,0.7), R()<0.5?1:-1); } }
+        duz(Math.min(kalan, V ? ara(220,480) : ara(350,700)));
+        if(s<b1-300){ if(R()<0.45) kavsak('isik', null); else { olay.push({s:s+40, tur:'yaya'}); yay(V ? ara(220,420) : ara(300,500), V ? ara(0.35,0.9) : ara(0.25,0.7), V ? virajYon() : (R()<0.5?1:-1)); } }
       } else if(tip==='koy'){
-        olay.push({s:s+300, tur:'yaya'}); olay.push({s:s+900, tur:'yaya'}); duz(kalan); break;
+        olay.push({s:s+Math.min(300,kalan*0.25), tur:'yaya'}); if(kalan>1000) olay.push({s:s+kalan-600, tur:'yaya'});
+        if(V && kalan>700){ duz(kalan*0.4); yay(ara(160,260), ara(0.2,0.45), virajYon()); duz(Math.max(0, b1-s)); } else duz(kalan);
+        break;
       } else if(tip==='kir'){
-        duz(Math.min(kalan, ara(400,1100)));
-        if(s<b1-400) yay(ara(380,900), ara(0.2,0.8), R()<0.5?1:-1);
+        if(V){ duz(Math.min(kalan, ara(180,520)));
+          if(s<b1-500){ const y=virajYon(); yay(ara(260,620), ara(0.3,0.95), y); if(R()<0.55 && s<b1-400){ duz(ara(40,140)); yay(ara(240,520), ara(0.25,0.8), -y); } } }
+        else { duz(Math.min(kalan, ara(400,1100))); if(s<b1-400) yay(ara(380,900), ara(0.2,0.8), R()<0.5?1:-1); }
+      } else if(tip==='dag'){
+        duz(Math.min(kalan, ara(50,180)));
+        if(s<b1-260){ const y=(sonViraj=-sonViraj); yay(ara(65,140), ara(0.9,1.9), y); }
       } else { // otoyol
-        duz(Math.min(kalan, ara(900,2000)));
-        if(s<b1-600) yay(ara(1300,2600), ara(0.08,0.35), R()<0.5?1:-1);
+        duz(Math.min(kalan, V ? ara(600,1400) : ara(900,2000)));
+        if(s<b1-600) yay(V ? ara(900,1800) : ara(1300,2600), V ? ara(0.15,0.45) : ara(0.08,0.35), V ? virajYon() : (R()<0.5?1:-1));
       }
     }
     if(s<b1) duz(b1-s);
   }
-  // Hemzemin geçit ve yavaş araçlar
-  olay.push({s:18300, tur:'tren'});
-  for(let x=14600; x<29500; x+=ara(2200,3200)) if(!(x>21600&&x<23900)) olay.push({s:x, tur:'yavas', arac:'kamyon', v:40/3.6});
-  for(let x=30800; x<43500; x+=ara(1400,2200)) olay.push({s:x, tur:'yavas', arac:R()<0.5?'kamyon':'otobus', v:ara(78,88)/3.6, d:5.25});
+  // Hemzemin geçitler ve yavaş araçlar (şehirlerarası, dağ ve otoyol bölgelerinde)
+  for(const t of (GZ_TANIM.tren||[])) olay.push({s:t, tur:'tren'});
+  for(const [b0,b1,tip] of GZ_BOLGE){
+    if(tip==='kir'||tip==='dag') for(let x=b0+600; x<b1-500; x+=ara(2200,3200)) if(!(GZ_TANIM.tren||[]).some(t=>Math.abs(t-x)<300)) olay.push({s:x, tur:'yavas', arac:'kamyon', v:(tip==='dag'?32:40)/3.6});
+    if(tip==='otoyol') for(let x=b0+800; x<b1-500; x+=ara(1400,2200)) olay.push({s:x, tur:'yavas', arac:R()<0.5?'kamyon':'otobus', v:ara(78,88)/3.6, d:5.25});
+  }
   // Hız levhaları
   for(const b of GZ_BOLGE) olay.push({s:b[0]+8, tur:'levha', limit:b[3], ad:b[4]});
   for(const [o0,o1] of GZ_OKUL){ olay.push({s:o0-60, tur:'okulLevha'}); olay.push({s:o0, tur:'levha', limit:30, ad:'Okul bölgesi'}); olay.push({s:o1, tur:'levha', limit:gzBolge(o1)[3], ad:'Okul bölgesi sonu'}); olay.push({s:(o0+o1)/2, tur:'yaya', okul:true}); }
@@ -2684,34 +2709,16 @@ function gzIsik(e, t){ const c=((t+e.faz)%22+22)%22; return c<10?'yesil':c<13?'s
 const GZ = { r:null };
 function guzergahCiz(){
   if(!window.THREE || !G3.destekVar()){ $('#pistIc').innerHTML='<div class="blok"><p>Bu tarayıcı 3D grafiği desteklemiyor. Chrome, Edge ya da Firefox\'un güncel sürümüyle dene.</p></div>'; return; }
+  if(!GZ.secildi){ GZ.secildi=true; let r0='klasik'; try{ r0=localStorage.getItem('eb:gzRota')||'klasik'; }catch(e){} gzRotaSec(r0); }
   gzRotaKur(); G3.ayir();
-  let kayit=null; try{ kayit=JSON.parse(localStorage.getItem('eb:gz')||'null'); }catch(e){}
+  let kayit=null; try{ kayit=JSON.parse(localStorage.getItem(gzKayitAnahtar())||'null'); }catch(e){}
   let enIyi=null; try{ enIyi=JSON.parse(localStorage.getItem('eb:gzEnIyi')||'null'); }catch(e){}
   $('#pistIc').innerHTML = `
-    <figure class="gz-harita" aria-label="Güzergah haritası: şehir merkezi, çevre yolu, şehirlerarası yol, köy geçişi, otoyol ve şehre dönüş">
-      <svg viewBox="0 0 640 400" role="img" aria-hidden="true">
-        <defs><linearGradient id="gzZem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F353B"/><stop offset="1" stop-color="#22272B"/></linearGradient></defs>
-        <rect width="640" height="400" rx="22" fill="url(#gzZem)"/>
-        <g opacity=".22" fill="#6E7881"><rect x="70" y="250" width="26" height="54" rx="3"/><rect x="102" y="232" width="22" height="72" rx="3"/><rect x="130" y="262" width="30" height="42" rx="3"/><rect x="88" y="190" width="18" height="40" rx="3"/></g>
-        <g fill="#3E6B48" opacity=".55"><circle cx="420" cy="92" r="12"/><circle cx="440" cy="84" r="9"/><circle cx="530" cy="300" r="13"/><circle cx="552" cy="292" r="9"/><circle cx="300" cy="320" r="10"/></g>
-        <path id="gzYol" d="M120 300 C 120 250, 150 215, 200 205 S 300 190, 330 150 S 390 80, 470 80 S 580 120, 580 190 S 560 300, 470 320 S 300 345, 220 335 S 120 340, 120 300 Z" fill="none" stroke="#4A525A" stroke-width="26" stroke-linejoin="round"/>
-        <use href="#gzYol" fill="none" stroke="#F2C21B" stroke-width="2.5" stroke-dasharray="10 12"/>
-        <g font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#F4F5F2">
-          <g transform="translate(64 335)"><rect x="-10" y="-18" width="128" height="28" rx="14" fill="#14181B"/><text x="0" y="1">🏙️ Şehir merkezi</text></g>
-          <g transform="translate(176 176)"><rect x="-10" y="-18" width="108" height="28" rx="14" fill="#14181B"/><text x="0" y="1">🔁 Çevre yolu</text></g>
-          <g transform="translate(232 112)"><rect x="-10" y="-18" width="136" height="28" rx="14" fill="#14181B"/><text x="0" y="1">🛣️ Şehirlerarası</text></g>
-          <g transform="translate(520 224)"><rect x="-10" y="-18" width="98" height="28" rx="14" fill="#14181B"/><text x="0" y="1">🏡 Köy yolu</text></g>
-          <g transform="translate(330 372)"><rect x="-10" y="-18" width="92" height="28" rx="14" fill="#14181B"/><text x="0" y="1">🚀 Otoyol</text></g>
-        </g>
-        <g transform="translate(120 300)"><circle r="11" fill="#F4F5F2"/><text x="0" y="5" text-anchor="middle" font-size="13">🏁</text></g>
-        <g class="gz-arac"><rect x="-11" y="-6" width="22" height="12" rx="4" fill="#F2C21B" stroke="#14181B" stroke-width="2"/>
-          <animateMotion dur="14s" repeatCount="indefinite" rotate="auto"><mpath href="#gzYol"/></animateMotion></g>
-        <text x="610" y="40" text-anchor="end" font-family="system-ui,sans-serif" font-size="30" font-weight="800" fill="#F2C21B">50 km</text>
-        <text x="610" y="62" text-anchor="end" font-family="system-ui,sans-serif" font-size="13" fill="#C9CFD4">100 puanla başla · 70 ve üzeri geçer</text>
-      </svg></figure>
+    <figure class="gz-harita"><div class="gz-rotalar" role="tablist" aria-label="Güzergah seç">${GZ_ROTALAR.map(r=>`<button role="tab" data-rota="${r.id}" aria-selected="${r===GZ_TANIM}"><b>${r.ad}</b><small>${r.bolge[r.bolge.length-1][1]/1000} km</small></button>`).join('')}</div>
+      <canvas id="gzHarita" width="1280" height="800" role="img" aria-label="Güzergah haritası: ${esc(GZ_TANIM.alt)}"></canvas></figure>
     <div class="blok gz-giris">
       <h3>Trafik güzergahı · ${GZ_UZ/1000} km</h3>
-      <p class="soluk">Şehir merkezinden başlayıp çevre yolu, şehirlerarası yol, köy geçişi ve otoyoldan geçerek şehre dönen bir sürüş. Trafik ışıkları, DUR levhaları, yaya geçitleri, okul bölgeleri, hız sınırları ve diğer araçlar var. 100 puanla başlarsın; her kural ihlali puan düşürür. <b>70 ve üzeri</b> geçer.</p>
+      <p class="soluk"><b>${esc(GZ_TANIM.ad)}:</b> ${esc(GZ_TANIM.alt)}. Trafik ışıkları, DUR levhaları, yaya geçitleri, okul bölgeleri, hız sınırları ve diğer araçlar var. 100 puanla başlarsın; her kural ihlali puan düşürür. <b>70 ve üzeri</b> geçer.</p>
       <ul class="gz-kurallar">
         <li>Kırmızı ışıkta dur, DUR levhasında ve hemzemin geçitte tam dur.</li>
         <li>Yaya geçidinde yaya varsa yol ver; okul bölgesinde en fazla 30 km/s.</li>
@@ -2726,6 +2733,33 @@ function guzergahCiz(){
     </div>`;
   $('#gzYeni').onclick=()=>gzBaslat(null);
   $('#gzDevam') && ($('#gzDevam').onclick=()=>gzBaslat(kayit));
+  document.querySelectorAll('[data-rota]').forEach(b=>b.onclick=()=>{ gzRotaSec(b.dataset.rota); guzergahCiz(); });
+  gzHaritaCiz($('#gzHarita'));
+}
+const GZ_RENK = { sehir:'#E0262E', cevre:'#F28C28', kir:'#2E9E5B', koy:'#9B6BE0', otoyol:'#2B8CF0', dag:'#B07A45' };
+const GZ_TIP_AD = { sehir:'Şehir', cevre:'Çevre yolu', kir:'Şehirlerarası', koy:'Köy', otoyol:'Otoyol', dag:'Dağ yolu' };
+function gzHaritaCiz(cv){
+  if(!cv) return; const R=gzRotaKur(), x=cv.getContext('2d'), W=cv.width, H=cv.height;
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9; for(let i=0;i<R.N;i+=5){ x0=Math.min(x0,R.X[i]); x1=Math.max(x1,R.X[i]); z0=Math.min(z0,R.Z[i]); z1=Math.max(z1,R.Z[i]); }
+  const pad=70, sc=Math.min((W-pad*2)/Math.max(1,x1-x0), (H-pad*2-60)/Math.max(1,z1-z0)), ox=(W-(x1-x0)*sc)/2, oz=(H-60-(z1-z0)*sc)/2+50;
+  const P=i=>[ox+(R.X[i]-x0)*sc, oz+(R.Z[i]-z0)*sc];
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#2F353B'); g.addColorStop(1,'#1E2327'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.lineCap='round'; x.lineJoin='round';
+  x.strokeStyle='#14181B'; x.lineWidth=20; x.beginPath(); for(let i=0;i<R.N;i+=4){ const [a,b]=P(i); i?x.lineTo(a,b):x.moveTo(a,b); } x.stroke();
+  let onc=null; x.lineWidth=11;
+  for(let i=0;i<R.N-4;i+=4){ const t=gzBolge(i*GZ_DS)[2]; if(t!==onc){ if(onc) x.stroke(); x.strokeStyle=GZ_RENK[t]; x.beginPath(); const [a,b]=P(i); x.moveTo(a,b); onc=t; } const [a,b]=P(i+4); x.lineTo(a,b); }
+  x.stroke();
+  for(const e of R.olay){ const i=Math.min(R.N-1,Math.round(e.s/GZ_DS)), [a,b]=P(i);
+    if(e.tur==='kavsak' && e.kontrol!=='yok'){ x.fillStyle=e.kontrol==='isik'?'#22D36F':'#FF3B30'; x.beginPath(); x.arc(a,b,5,0,7); x.fill(); }
+    else if(e.tur==='tren'){ x.fillStyle='#FFD400'; x.font='800 30px system-ui'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('✕',a,b); }
+    else if(e.tur==='yaya' && e.okul){ x.fillStyle='#FF66CC'; x.beginPath(); x.moveTo(a,b-11); x.lineTo(a+10,b+8); x.lineTo(a-10,b+8); x.fill(); } }
+  const [sa,sb]=P(0), [ba,bb]=P(R.N-1);
+  x.fillStyle='#F2C21B'; x.beginPath(); x.arc(sa,sb,14,0,7); x.fill(); x.fillStyle='#14181B'; x.font='800 16px system-ui'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('B',sa,sb+1);
+  x.fillStyle='#FFFFFF'; x.beginPath(); x.arc(ba,bb,14,0,7); x.fill(); x.fillStyle='#14181B'; x.fillText('🏁',ba,bb+1);
+  const tipler=[...new Set(GZ_BOLGE.map(b=>b[2]))]; let lx=30;
+  x.font='700 24px system-ui'; x.textAlign='left'; x.textBaseline='middle';
+  for(const t of tipler){ x.fillStyle=GZ_RENK[t]; x.fillRect(lx,30,26,10); x.fillStyle='#E8ECEF'; const yaz=GZ_TIP_AD[t]; x.fillText(yaz,lx+34,36); lx+=34+x.measureText(yaz).width+28; }
+  x.fillStyle='#F2C21B'; x.font='800 44px system-ui'; x.textAlign='right'; x.fillText(GZ_UZ/1000+' km', W-30, H-40);
 }
 
 function gzBaslat(devam){
@@ -2755,7 +2789,7 @@ function gzBaslat(devam){
     if(!tk.closest('.tamekran')) tk.style.height=H+'px'; r.setSize(W,H,false); r.domElement.style.width=W+'px'; r.domElement.style.height=H+'px'; kam.aspect=W/Math.max(1,H); kam.updateProjectionMatrix(); };
   boyutla();
   const mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c, ...o});
-  const M_ASF=mat(0x41484F), M_BEYAZ=new THREE.MeshBasicMaterial({color:0xF2F3EF}), M_SARI=new THREE.MeshBasicMaterial({color:0xF2C21B}), M_KALD=mat(0x8E938C), M_CIM=mat(0x6E9A48), M_BAR=mat(0xA9B0B6), M_KIRMIZI=new THREE.MeshBasicMaterial({color:0xC41E3A});
+  const M_ASF=mat(0x41484F), M_BEYAZ=new THREE.MeshBasicMaterial({color:0xF2F3EF}), M_SARI=new THREE.MeshBasicMaterial({color:0xF2C21B}), M_KALD=mat(0x8E938C), M_CIM=mat(0x6E9A48), M_BAR=mat(0xA9B0B6), M_KAYA=mat(0x8A8378), M_KIRMIZI=new THREE.MeshBasicMaterial({color:0xC41E3A});
   const zemin=new THREE.Mesh(new THREE.PlaneGeometry(2400,2400).rotateX(-Math.PI/2), M_CIM); zemin.position.y=-0.02; sahne.add(zemin);
   const dokuOn={};
   const levhaDoku=(anahtar, ciz)=>{ if(dokuOn[anahtar]) return dokuOn[anahtar]; const c=document.createElement('canvas'); c.width=c.height=128; ciz(c.getContext('2d')); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return dokuOn[anahtar]=t; };
@@ -2915,6 +2949,10 @@ function gzBaslat(devam){
         } else if(b==='otoyol'){
           if(yon>0) duvar(g, ss, Math.min(s2,ss+25), kn.sag+1.2, 0.5, 0.8, M_BAR); else duvar(g, ss, Math.min(s2,ss+25), -0.8, 0, 0.8, M_BAR);
           if(rnd()<0.5){ const p=gzDunya(ss+rnd()*20, kenar+yon*(10+rnd()*25)); agac(g,p.x,p.z,rnd); }
+        } else if(b==='dag'){
+          duvar(g, ss, Math.min(s2,ss+25), yon>0?kn.sag+1.0:kn.sol-1.0, 0.35, 0.75, M_BAR);
+          if(rnd()<0.55){ const p=gzDunya(ss+rnd()*20, kenar+yon*(6+rnd()*26)); agac(g,p.x,p.z,rnd); }
+          if(rnd()<0.35){ const p=gzDunya(ss+rnd()*20, kenar+yon*(5+rnd()*14)), r0=1+rnd()*2.6; const k=new THREE.Mesh(new THREE.DodecahedronGeometry(r0,0), M_KAYA); k.position.set(p.x,r0*0.45,p.z); k.rotation.set(rnd()*3,rnd()*3,0); g.add(k); }
         } else {
           if(!kavsakYakin(ss) && rnd()<0.7){ const p=gzDunya(ss+rnd()*20, kenar+yon*(5+rnd()*30)); agac(g,p.x,p.z,rnd); }
           if(b==='cevre' && rnd()<0.15){ const p=gzDunya(ss+12, kenar+yon*18); kutu(g,p.x,0,p.z,14,5,12,BINA[Math.floor(rnd()*BINA.length)],p.th); }
@@ -3009,11 +3047,12 @@ function gzBaslat(devam){
   tusDurum();
   if(devam) bild(`${(devam.s/1000).toFixed(1).replace('.',',')} km'den devam ediyorsun.`, 2200);
 
-  function kaydet(){ try{ localStorage.setItem('eb:gz', JSON.stringify({s:Z.s, puan:Z.puan, ihlal:Z.ihlal.slice(-200), t:Z.t, bitti:Z.bitti})); }catch(e){} }
+  function kaydet(){ try{ localStorage.setItem(gzKayitAnahtar(), JSON.stringify({s:Z.s, puan:Z.puan, ihlal:Z.ihlal.slice(-200), t:Z.t, bitti:Z.bitti})); }catch(e){} }
   function rapor(tamam){
     if(Z.bitti) return; Z.bitti=true; Z.v=0; kaydet();
     const gec = tamam && Z.puan>=70, kmS=(Z.s/1000).toFixed(1).replace('.',',');
     try{ const eb=JSON.parse(localStorage.getItem('eb:gzEnIyi')||'null'); if(tamam && (!eb || Z.puan>eb.puan)) localStorage.setItem('eb:gzEnIyi', JSON.stringify({puan:Z.puan, s:Z.s, t:Date.now()})); }catch(e){}
+    if(tamam) gzSiraGonder(Z.puan, Z.t);
     try{ hesapZamanla(); }catch(e){}
     const say={}; Z.ihlal.forEach(x=>{ say[x.kod]=say[x.kod]||{m:x.m,n:0,p:0}; say[x.kod].n++; say[x.kod].p+=x.p; });
     const satir=Object.values(say).sort((a,b)=>b.p-a.p).map(x=>`<div class="satir ara"><span>${esc(x.m)} <small class="soluk">× ${x.n}</small></span><b style="color:var(--kirmizi)">−${x.p}</b></div>`).join('') || '<p class="soluk">Hiç kural ihlali yapmadın. Harika!</p>';
@@ -3023,7 +3062,7 @@ function gzBaslat(devam){
       <p class="soluk">${kmS} km · ${dk} dk · ortalama ${ort} km/s ${tamam?'· Geçme puanı 70':''}</p>
       <h3 style="margin-top:12px">İhlaller</h3><div class="gz-ihlal">${satir}</div>
       <div class="satir" style="gap:10px;margin-top:14px">${tamam?'':'<button class="btn ana" id="gzSurdur" style="flex:1">Sürüşe devam et</button>'}<button class="btn cerceve" id="gzYeniden" style="flex:1">Baştan başla</button></div>`);
-    $('#gzYeniden').onclick=()=>{ sayfaKapat(); try{ localStorage.removeItem('eb:gz'); }catch(e){} temizle(); gzBaslat(null); };
+    $('#gzYeniden').onclick=()=>{ sayfaKapat(); try{ localStorage.removeItem(gzKayitAnahtar()); }catch(e){} temizle(); gzBaslat(null); };
     $('#gzSurdur') && ($('#gzSurdur').onclick=()=>{ sayfaKapat(); Z.bitti=false; son=performance.now(); });
   }
   function temizle(){ Z.aktif=false; parcalar.forEach(g=>{ sahne.remove(g); g.traverse(o=>{ o.geometry?.dispose?.(); }); }); parcalar.clear(); }
@@ -3069,7 +3108,7 @@ function gzBaslat(devam){
   function yayaGuncelle(dt){
     for(const e of R.olay){ if(e.tur!=='yaya') continue;
       const y=yayalar[e.i];
-      if(!y && e.s>Z.s+55 && e.s<Z.s+110){ const sh=sehirMi(e.s); if(Math.random()<(e.okul?0.95:sh?0.88:0.7)){ const ad=sh?1+Math.floor(Math.random()*2.6):1; yayalar[e.i]={M:yayaM(ad), x:gzKenar(e.s).sag+(sh?PARK+0.8:1.2), hiz:-1.2-Math.random()*0.35, yolda:false, bekle:Math.random()*1.5}; } else yayalar[e.i]={yok:true}; }
+      if(!y && e.s>Z.s+55 && e.s<Z.s+110){ const sh=sehirMi(e.s); if(Math.random()<(e.okul?0.97:sh?0.95:0.7)){ const ad=sh?1+Math.floor(Math.random()*3.6):1; yayalar[e.i]={M:yayaM(ad), x:gzKenar(e.s).sag+(sh?PARK+0.8:1.2), hiz:-1.2-Math.random()*0.35, yolda:false, bekle:Math.random()*1.5}; } else yayalar[e.i]={yok:true}; }
       if(y && !y.yok){
         if(y.bekle>0) y.bekle-=dt; else y.x+=y.hiz*dt;
         const kn=gzKenar(e.s); y.yolda = y.x<kn.sag+0.2 && y.x>kn.sol-0.2;
@@ -3079,12 +3118,12 @@ function gzBaslat(devam){
     }
   }
   // Kaldırımlarda yürüyen yayalar (şehirde kalabalık, köyde az)
-  const kaldYaya=[]; let kaldIlk=true;
+  const kaldYaya=[]; let kaldIlk=true; GZ.kaldYaya=kaldYaya;
   function kaldirimGuncelle(dt){
-    const tip=gzBolge(Z.s)[2], hedefN = tip==='sehir' ? (ZAYIF_GZ?14:28) : tip==='koy' ? 6 : 0;
+    const tip=gzBolge(Z.s)[2], hedefN = tip==='sehir' ? (ZAYIF_GZ?24:48) : tip==='koy' ? 10 : 0;
     let deneme=0;
-    while(kaldYaya.length<hedefN && deneme++<6){
-      const s = kaldIlk ? Z.s-30+Math.random()*300 : (Math.random()<0.8 ? Z.s+140+Math.random()*160 : Z.s-50-Math.random()*20);
+    while(kaldYaya.length<hedefN && deneme++<(kaldIlk?90:10)){
+      const s = kaldIlk ? Z.s-40+Math.random()*320 : (Math.random()<0.8 ? Z.s+140+Math.random()*160 : Z.s-50-Math.random()*20);
       const b=gzBolge(s)[2]; if(b!=='sehir' && b!=='koy') continue; if(kavAgiz(s,1,15)) continue;
       const kn=gzKenar(s), sag=Math.random()<0.5, ofs = b==='sehir' ? PARK+0.6+Math.random()*1.9 : 0.8+Math.random()*1.6;
       const M=yayaTek(); sahne.add(M);
@@ -6499,19 +6538,31 @@ async function siraListe(liste, limit=50){
   return (await r.json()).filter(x=>x.document).map(x=>fsBelge(x.document));
 }
 
+// Güzergah yarışması: her güzergah için haftanın en iyi puanı → siralama/{hafta}/gz-{rota}/{uid}
+async function gzSiraGonder(puan, sure){
+  const hk=haftaKodu(), anah='eb:gzHafta:'+GZ_TANIM.id; let e=null; try{ e=JSON.parse(localStorage.getItem(anah)||'null'); }catch(x){}
+  if(e && e.hafta===hk && (e.puan>puan || (e.puan===puan && e.sure<=sure))) return;
+  try{ localStorage.setItem(anah, JSON.stringify({hafta:hk, puan, sure:Math.round(sure)})); }catch(x){}
+  if(!siralamadaMi() || D.kullanici?.tur!=='google' || !D.kullanici.uid) return;
+  const sh=(typeof sehirim==='function' && sehirim()) || '';
+  try{ await fsYaz(`siralama/${hk}/gz-${GZ_TANIM.id}/${D.kullanici.uid}`, {ad:kisaAd(D.kullanici.ad), sehir:sh, puan:Math.max(0,Math.round(puan)), sure:Math.round(sure), guncel:Date.now()}); }catch(x){}
+}
 /* ---- sıralama ekranı ---- */
 const siraD = { sekme:'tr' };
+siraD.rota = 'klasik';
 async function siralamaSayfa(){
   const s=(typeof sehirim==='function' && sehirim()) || null, h=haftaOku(), google=D.kullanici?.tur==='google', katil=siralamadaMi();
   kabuk(`
-  <section class="yol"><h1>Haftalık sıralama</h1><p style="margin-top:6px;color:#C9CFD4">Bu hafta doğru cevapladığın her soru 1 puan. Sıralama her pazartesi sıfırlanır.</p></section>
-  <div class="sekmeler" role="tablist"><button role="tab" data-sk="tr" aria-selected="${siraD.sekme==='tr'}">🇹🇷 Türkiye</button><button role="tab" data-sk="il" aria-selected="${siraD.sekme==='il'}">📍 ${s?esc(s):'Şehrim'}</button></div>
-  <div class="blok sira-ben"><div class="satir ara"><span>Bu haftaki puanın</span><b class="sira-puan">${h.puan}</b></div>
+  <section class="yol"><h1>Haftalık sıralama</h1><p style="margin-top:6px;color:#C9CFD4">${siraD.sekme==='gz' ? 'Güzergah yarışması: her güzergahta haftanın en yüksek puanı. Sıralama her pazartesi sıfırlanır.' : 'Bu hafta doğru cevapladığın her soru 1 puan. Sıralama her pazartesi sıfırlanır.'}</p></section>
+  <div class="sekmeler" role="tablist"><button role="tab" data-sk="tr" aria-selected="${siraD.sekme==='tr'}">🇹🇷 Türkiye</button><button role="tab" data-sk="il" aria-selected="${siraD.sekme==='il'}">📍 ${s?esc(s):'Şehrim'}</button><button role="tab" data-sk="gz" aria-selected="${siraD.sekme==='gz'}">🚗 Güzergah</button></div>
+  ${siraD.sekme==='gz' ? `<div class="pad"><p class="soluk" style="margin:4px 0 8px">Trafik güzergahını bitirdiğinde o güzergahtaki en iyi puanın bu haftanın yarışmasına girer. Eşit puanda kısa süre öne geçer.</p><div class="gz-rotalar" role="tablist" aria-label="Güzergah">${GZ_ROTALAR.map(r=>`<button role="tab" data-gzr="${r.id}" aria-selected="${r.id===siraD.rota}"><b>${r.ad}</b><small>${r.bolge[r.bolge.length-1][1]/1000} km</small></button>`).join('')}</div></div>` : ''}
+  <div class="blok sira-ben"><div class="satir ara"><span>${siraD.sekme==='gz' ? 'Bu hafta bu güzergahtaki en iyi puanın' : 'Bu haftaki puanın'}</span><b class="sira-puan">${siraD.sekme==='gz' ? (()=>{ try{ const e=JSON.parse(localStorage.getItem('eb:gzHafta:'+siraD.rota)||'null'); return e && e.hafta===haftaKodu() ? e.puan : '—'; }catch(x){ return '—'; } })() : h.puan}</b></div>
     ${!google ? `<p class="soluk" style="margin-top:6px">Sıralamada görünmek için Google ile giriş yap.</p><button class="btn google tam" style="margin-top:10px;border:2px solid var(--cizgi)" id="sGiris">${GICON} Google ile giriş yap</button>`
       : !katil ? `<p class="soluk" style="margin-top:6px">Katılırsan adının kısaltması (ör. ${esc(kisaAd(D.kullanici.ad))}), şehrin ve haftalık puanın sıralamada herkese görünür. İstediğin zaman çıkabilirsin.</p><button class="btn ana tam" style="margin-top:10px" id="sKatil">Sıralamaya katıl</button>`
       : `<p class="soluk" style="margin-top:6px">Sıralamada <b>${esc(kisaAd(D.kullanici.ad))}</b> olarak görünüyorsun. <button class="baglanti" id="sCik">Sıralamadan çık</button></p>`}
   </div>
   <div class="blok" id="siraListe"><p class="soluk">Sıralama yükleniyor…</p></div>`, 'siralama');
+  document.querySelectorAll('[data-gzr]').forEach(b=>b.onclick=()=>{ siraD.rota=b.dataset.gzr; siralamaSayfa(); });
   document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{ if(b.dataset.sk==='il' && !s){ return typeof sehirSec==='function' ? sehirSec(()=>{ siraD.sekme='il'; siralamaSayfa(); }) : bilgiNotu('Önce Eğitmenler bölümünden şehrini seç.'); } siraD.sekme=b.dataset.sk; siralamaSayfa(); });
   $('#sGiris') && ($('#sGiris').onclick=googleGiris);
   $('#sKatil') && ($('#sKatil').onclick=async()=>{ try{ localStorage.setItem(SIRA_KATIL,'1'); }catch(e){} const ok=await siraGonder(); if(!ok) bilgiNotu('Sıralamaya şu an bağlanılamadı, birazdan tekrar dener.'); siralamaSayfa(); });
@@ -6519,11 +6570,13 @@ async function siralamaSayfa(){
     try{ await fsSil(`siralama/${hk}/tr/${uid}`); if(s) await fsSil(`siralama/${hk}/il-${ilKodu(s)}/${uid}`); }catch(e){} siralamaSayfa(); });
   const kutu=$('#siraListe');
   try{
-    const liste = await siraListe(siraD.sekme==='il' && s ? 'il-'+ilKodu(s) : 'tr');
+    const gzMod = siraD.sekme==='gz';
+    let liste = await siraListe(gzMod ? 'gz-'+siraD.rota : siraD.sekme==='il' && s ? 'il-'+ilKodu(s) : 'tr');
+    if(gzMod) liste.sort((a,b)=>(b.puan-a.puan)||((a.sure||1e9)-(b.sure||1e9)));
     if(D.ekran!=='siralama') return;
     if(!liste.length){ kutu.innerHTML='<p class="soluk">Bu hafta henüz kimse yok. İlk sen ol!</p>'; return; }
     const ben=D.kullanici?.uid;
-    kutu.innerHTML = `<ol class="sira-liste">${liste.map((x,i)=>`<li class="${x._id===ben?'ben':''}"><span class="sira-no">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="sira-ad"><b>${esc(x.ad||'—')}</b><small>${esc(x.sehir||'')}${x.seri?` · 🔥 ${x.seri}`:''}</small></span><b class="sira-p">${x.puan}</b></li>`).join('')}</ol>`;
+    kutu.innerHTML = `<ol class="sira-liste">${liste.map((x,i)=>`<li class="${x._id===ben?'ben':''}"><span class="sira-no">${i<3?['🥇','🥈','🥉'][i]:i+1}</span><span class="sira-ad"><b>${esc(x.ad||'—')}</b><small>${esc(x.sehir||'')}${gzMod && x.sure ? ` · ⏱ ${Math.floor(x.sure/60)} dk ${String(x.sure%60).padStart(2,'0')} sn` : (x.seri?` · 🔥 ${x.seri}`:'')}</small></span><b class="sira-p">${x.puan}</b></li>`).join('')}</ol>`;
   }catch(e){ if(D.ekran==='siralama') kutu.innerHTML='<p class="soluk">Sıralama şu an yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.</p>'; }
 }
 
