@@ -2623,9 +2623,9 @@ const GZ_ROTALAR = [
   { id:'dag', ad:'Virajlı dağ yolu', alt:'Keskin virajlar ve serpantinler, iki köy, hemzemin geçit', seed:4417, viraj:1,
     bolge:[[0,5000,'sehir',50,'Şehir merkezi'],[5000,11000,'kir',90,'Şehirlerarası yol'],[11000,12500,'koy',50,'Köy geçişi'],[12500,26000,'dag',60,'Dağ yolu'],[26000,27500,'koy',50,'Yayla köyü'],[27500,36000,'dag',60,'Dağ yolu'],[36000,44000,'kir',90,'Şehirlerarası yol'],[44000,50000,'sehir',50,'Şehre dönüş']],
     okul:[[2500,3100],[11500,12000]], tren:[8200] },
-  { id:'sehir', ad:'Şehir içi yoğun', alt:'Bol ışık, DUR, yaya geçidi ve üç okul bölgesi', seed:9902, viraj:1,
-    bolge:[[0,10000,'sehir',50,'Şehir merkezi'],[10000,15000,'cevre',70,'Çevre yolu'],[15000,25000,'sehir',50,'Şehir merkezi']],
-    okul:[[2000,2600],[7000,7600],[19000,19600]], tren:[12600] },
+  { id:'sehir', ad:'Şehir içi yoğun', alt:'Baştan sona şehir içi: yoğun trafik, bol ışık, DUR, yaya geçidi ve dört okul bölgesi', seed:9902, viraj:1,
+    bolge:[[0,25000,'sehir',50,'Şehir merkezi']],
+    okul:[[2000,2600],[7000,7600],[13000,13600],[19000,19600]], tren:[] },
   { id:'koy', ad:'Köyler arası', alt:'Virajlı şehirlerarası yolda dört köy, iki hemzemin geçit', seed:3125, viraj:1,
     bolge:[[0,4000,'sehir',50,'Şehir merkezi'],[4000,12000,'kir',90,'Şehirlerarası yol'],[12000,13500,'koy',50,'Köy geçişi'],[13500,21000,'kir',90,'Şehirlerarası yol'],[21000,22500,'koy',50,'Köy geçişi'],[22500,30000,'kir',90,'Şehirlerarası yol'],[30000,31500,'koy',50,'Köy geçişi'],[31500,38000,'kir',90,'Şehirlerarası yol'],[38000,39500,'koy',50,'Köy geçişi'],[39500,46000,'kir',90,'Şehirlerarası yol'],[46000,50000,'sehir',50,'Şehre dönüş']],
     okul:[[1800,2400],[12500,13000],[30500,31000]], tren:[9000,26000] } ];
@@ -2683,7 +2683,7 @@ function gzRotaKur(){
       const kalan=b1-s;
       if(tip==='sehir'){
         const L=Math.min(kalan-30, ara(170,320)); if(L<60){ duz(kalan); break; }
-        if(R()<0.97 && L>100) olay.push({s:s+L*0.5, tur:'yaya'});
+        if(R()<0.97 && L>100) olay.push({s:s+L*0.5, tur:'yaya'}); if(L>220 && R()<0.6) olay.push({s:s+L*0.22, tur:'yaya'});
         if(V && L>200 && R()<0.35){ duz(L*0.45); yay(ara(140,260), ara(0.12,0.3), virajYon()); duz(Math.max(20, L*0.55 - 40)); }
         else duz(L);
         const k = ['isik','dur','isik','yok','isik','dur'][Math.floor(R()*6)];
@@ -3036,11 +3036,53 @@ function kabinKur(tur){
   const ekran=(tv,w,h,x,y,z,ry=0,rx=0)=>{ const m=new T3.Mesh(new T3.PlaneGeometry(w,h), new T3.MeshBasicMaterial({map:tv.t})); m.position.set(x,y,z); m.rotation.order='YXZ'; m.rotation.set(rx, -Math.PI/2+ry, 0); g.add(m); return m; };
   const yuvarlak=(x,r,yb,ys)=>{ x.beginPath(); x.roundRect ? x.roundRect(...r, yb) : x.rect(...r); ys ? x.stroke() : x.fill(); };
   const K={g, dortlu:false, son:0};
+  if(tur==='moto'){
+    // Motosiklet sürücü bakışı: gidon, eldivenli eller, TFT gösterge, aynalar, depo ve far kafası
+    const siyah=mat(0x15171A), krom=mat(0x9AA3AB), govdeR=mat(0xC41E3A), eldiven=mat(0x22252A);
+    const tup=(L,r,m,x,y,z,rx=0,ry=0,rz=0)=>{ const k=new T3.Mesh(new T3.CylinderGeometry(r,r,L,12), m); k.position.set(x,y,z); k.rotation.set(rx,ry,rz); g.add(k); return k; };
+    const gidon=new T3.Group(); gidon.position.set(0.72,-0.4,0); g.add(gidon); K.simit=gidon;
+    const gt=(L,r,m,x,y,z,rx=0,ry=0,rz=0)=>{ const k=new T3.Mesh(new T3.CylinderGeometry(r,r,L,12), m); k.position.set(x,y,z); k.rotation.set(rx,ry,rz); gidon.add(k); return k; };
+    gt(0.62,0.014,krom, 0,0,0, Math.PI/2);                                   // gidon borusu
+    for(const s of [-1,1]){ gt(0.13,0.02,siyah, 0,0.005,s*0.36, Math.PI/2);   // elcikler
+      const el=new T3.Mesh(new T3.SphereGeometry(0.055,14,10), eldiven); el.scale.set(1.25,0.8,1.05); el.position.set(-0.01,0.035,s*0.36); gidon.add(el);
+      const parmak=new T3.Mesh(new T3.BoxGeometry(0.03,0.02,0.07), eldiven); parmak.position.set(0.045,0.035,s*0.35); gidon.add(parmak);
+      const kol=new T3.Mesh(new T3.BoxGeometry(0.12,0.008,0.02), krom); kol.position.set(0.07,0.01,s*0.3); kol.rotation.y=s*0.3; gidon.add(kol);   // fren/debriyaj kolu
+      gt(0.2,0.006,siyah, 0.06,0.1,s*0.24, 0,0,-0.4);                         // ayna sapı
+      const ay=new T3.Mesh(new T3.CylinderGeometry(0.055,0.055,0.015,20).rotateZ(Math.PI/2), siyah); ay.position.set(0.11,0.2,s*0.27); gidon.add(ay);
+      const cam=new T3.Mesh(new T3.CircleGeometry(0.048,20), new T3.MeshBasicMaterial({color:0x5D6E82})); cam.position.set(0.1,0.2,s*0.27); cam.rotation.y=-Math.PI/2; gidon.add(cam);
+      const blok=new T3.Mesh(new T3.BoxGeometry(0.06,0.04,0.05), siyah); blok.position.set(0.01,0.02,s*0.29); gidon.add(blok); }  // düğme blokları
+    gt(0.06,0.04,siyah, 0.04,0.0,0, 0,0,0);                                  // gidon kelepçesi
+    // far kafası + TFT
+    const kafa=new T3.Mesh(new T3.BoxGeometry(0.16,0.15,0.3), siyah); kafa.position.set(0.98,-0.44,0); kafa.rotation.z=0.5; g.add(kafa); const kafa2=new T3.Mesh(new T3.BoxGeometry(0.06,0.18,0.36), govdeR); kafa2.position.set(1.06,-0.42,0); kafa2.rotation.z=0.35; g.add(kafa2);
+    const cam2=new T3.Mesh(new T3.PlaneGeometry(0.28,0.16), new T3.MeshLambertMaterial({color:0x3A4652, transparent:true, opacity:0.55})); cam2.position.set(1.02,-0.3,0); cam2.rotation.set(0,-Math.PI/2,0); cam2.rotation.order='YXZ'; cam2.rotation.x=-0.5; g.add(cam2);
+    const gs=tuval(512,320); K.gs=gs; ekran(gs, 0.21,0.13, 0.9,-0.355,0, 0, 0.5);
+    // depo (sürücünün önünde, aşağıda)
+    const depo=new T3.Mesh(new T3.SphereGeometry(0.3,24,16), govdeR); depo.scale.set(1.25,0.45,0.75); depo.position.set(0.32,-0.82,0); g.add(depo);
+    const kapak=new T3.Mesh(new T3.CylinderGeometry(0.04,0.04,0.01,16), krom); kapak.position.set(0.42,-0.69,0); g.add(kapak);
+    
+    const mm=tuval(8,8), dg=tuval(8,8); K.mm=mm; K.dg=dg;
+    K.ciz=(d)=>{ const now=performance.now(), yan=Math.floor(now/350)%2===0;
+      gidon.rotation.x = -(d.yon||0)*0.35;
+      if(now-K.son<90) return; K.son=now;
+      const x=gs.x, W=512, H=320; const gr=x.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#0B1320'); gr.addColorStop(1,'#020408'); x.fillStyle=gr; x.fillRect(0,0,W,H);
+      x.strokeStyle='#1E2A3A'; x.lineWidth=8; x.beginPath(); x.arc(256,250,190,Math.PI*1.1,Math.PI*1.9); x.stroke();
+      const dv=Math.min(1,d.kmh/200); x.strokeStyle= d.kmh>d.lim? '#FF4A4A' : '#F2C21B'; x.beginPath(); x.arc(256,250,190,Math.PI*1.1,Math.PI*(1.1+0.8*dv)); x.stroke();
+      x.fillStyle='#fff'; x.textAlign='center'; x.font='800 110px Arial'; x.fillText(d.kmh,256,225); x.font='600 28px Arial'; x.fillStyle='#9FB4CC'; x.fillText('km/s',256,262);
+      x.fillStyle='#fff'; x.beginPath(); x.arc(440,70,40,0,7); x.fill(); x.lineWidth=9; x.strokeStyle='#D7263D'; x.beginPath(); x.arc(440,70,35,0,7); x.stroke(); x.fillStyle='#111'; x.font='800 32px Arial'; x.fillText(d.lim,440,82);
+      x.fillStyle='#F2C21B'; x.font='800 44px Arial'; x.fillText(d.vites==='D'?'3':d.vites,72,90); x.fillStyle='#9FB4CC'; x.font='600 22px Arial'; x.fillText(d.km+' km',72,300);
+      const sol=(d.sinyal==='sol'||K.dortlu)&&yan, sag=(d.sinyal==='sag'||K.dortlu)&&yan;
+      x.fillStyle=sol?'#22D36F':'#18261E'; x.beginPath(); x.moveTo(150,46); x.lineTo(186,24); x.lineTo(186,68); x.fill();
+      x.fillStyle=sag?'#22D36F':'#18261E'; x.beginPath(); x.moveTo(362,46); x.lineTo(326,24); x.lineTo(326,68); x.fill();
+      if(K.dortlu){ x.fillStyle=yan?'#FF3B3B':'#5A1414'; x.beginPath(); x.moveTo(256,18); x.lineTo(280,62); x.lineTo(232,62); x.closePath(); x.fill(); }
+      if(!d.kemer){ x.fillStyle='#FF3B3B'; x.font='700 24px Arial'; x.fillText('KASK',256,120); }
+      gs.t.needsUpdate=true; };
+    return K;
+  }
   const DASH = AGIR_K ? 0x34383D : 0x17191C, DASH2 = AGIR_K ? 0x2A2D31 : 0x22262B;
   // Ön cam çerçevesi: A sütunları, tavan kenarı, iç dikiz aynası
   const sutun=mat(AGIR_K?0x50555B:0x1C1F23);
   if(AGIR_K){ kutu(0.1,1.6,0.12,sutun, 1.45,0.2,-1.08,0,0.1); kutu(0.1,1.6,0.12,sutun, 1.5,0.2,2.05,0,0.1); kutu(0.4,0.14,3.2,sutun, 1.15,0.78,0.5); }
-  else { kutu(0.08,0.9,0.1,sutun, 0.95,0.18,-0.66,0.35,0.55); kutu(0.08,0.9,0.1,sutun, 1.05,0.18,1.42,-0.25,0.55); kutu(0.5,0.08,2.4,sutun, 0.6,0.42,0.38);
+  else { kutu(0.05,0.9,0.07,sutun, 0.98,0.18,-0.74,0.35,0.55); kutu(0.05,0.9,0.07,sutun, 1.05,0.18,1.42,-0.25,0.55); kutu(0.5,0.08,2.4,sutun, 0.6,0.42,0.38);
     kutu(0.03,0.07,0.22,mat(0x111316), 0.62,0.3,0.36); }
   // Torpido (gösterge paneli gövdesi)
   if(AGIR_K){
@@ -3362,7 +3404,7 @@ function gzBaslat(devam){
   // Araçlar
   const RENKLER=[0xF4F5F2,0x2B2F34,0x9AA3AB,0xC41E3A,0x1D5BA8,0x2E6B33,0xE8742A,0x6D4C8E];
   const oyuncuM=G3.aracModel(T, T==='otobus'?0xF2C21B:T==='moto'?0xC41E3A:0xF2C21B, false); sahne.add(oyuncuM.grup);
-  const kabin = MOTO ? null : kabinKur(T); if(kabin){ kabin.g.visible=false; sahne.add(kabin.g); }
+  const kabin = kabinKur(T); if(kabin){ kabin.g.visible=false; sahne.add(kabin.g); }
   let rakipM=null; if(DU && DU.mod!=='kayit'){ rakipM=G3.aracModel(DU.rakipTur&&GZ_ARAC[DU.rakipTur]?DU.rakipTur:'oto', 0x2B8CF0, false); rakipM.grup.traverse(o=>{ if(o.isMesh && o.material){ const sd=m0=>{ const c=m0.clone(); c.transparent=true; c.opacity = DU.mod==='hayalet' ? 0.45 : 0.85; if(DU.mod==='hayalet') c.depthWrite=false; return c; }; o.material=Array.isArray(o.material)?o.material.map(sd):sd(o.material); } }); rakipM.grup.visible=false; sahne.add(rakipM.grup); } if(typeof MODEL!=='undefined'){ try{ GZ.env ||= MODEL.ortam(r); sahne.environment=GZ.env; }catch(e){} }
   // Açık oda: diğer sürücüler (yarı saydam, isim etiketli)
   const digerM=new Map();
@@ -3457,12 +3499,12 @@ function gzBaslat(devam){
     for(const e of R.olay){ if(e.tur!=='yavas' || e.olustu) continue; if(e.s < Z.s+650 && e.s > Z.s+120){ e.olustu=true; aiEkle({s:e.s, d:e.d??1.75, v:e.v, tur:e.arac}); } else if(e.s<Z.s) e.olustu=true; }
     // aynı yönde normal trafik
     const ayni=AI.filter(a=>a.yon>0 && a.s>Z.s).length;
-    const HEDEF={sehir:6, cevre:5, kir:4, koy:3, otoyol:8}[tip]||4;
-    if(ayni<HEDEF && Math.random()<dt*1.4){ const s=Z.s+(tip==='sehir'?230:340)+Math.random()*320; const lim=gzLimit(s)/3.6; const d = tip==='otoyol' ? (Math.random()<0.65?5.25:1.75) : 1.75;
+    const HEDEF={sehir:9, cevre:5, kir:4, koy:3, otoyol:8}[tip]||4;
+    if(ayni<HEDEF && Math.random()<dt*(tip==='sehir'?2:1.4)){ const s=Z.s+(tip==='sehir'?200:340)+Math.random()*320; const lim=gzLimit(s)/3.6; const d = tip==='otoyol' ? (Math.random()<0.65?5.25:1.75) : 1.75;
       const r=Math.random(), tur = tip==='sehir' ? (r<0.07?'otobus':r<0.11?'kamyon':'oto') : (r<0.16?'kamyon':r<0.2?'otobus':'oto');
       if(!AI.some(a=>Math.abs(a.s-s)<26 && Math.abs(a.d-d)<2)) aiEkle({s, d, v:lim*(0.8+Math.random()*0.15), tur}); }
     // karşı yönden gelenler
-    if(iki && Math.random()<dt*(tip==='sehir'?0.75:tip==='koy'?0.35:0.55)){ const s=Z.s+(tip==='sehir'?260:450)+Math.random()*350; const r=Math.random(); if(!AI.some(a=>a.yon<0 && Math.abs(a.s-s)<32)) aiEkle({s, d:-1.75, v:gzLimit(s)/3.6*(0.85+Math.random()*0.1), yon:-1, tur:r<0.1?'otobus':r<0.17?'kamyon':'oto'}); }
+    if(iki && Math.random()<dt*(tip==='sehir'?1.1:tip==='koy'?0.35:0.55)){ const s=Z.s+(tip==='sehir'?260:450)+Math.random()*350; const r=Math.random(); if(!AI.some(a=>a.yon<0 && Math.abs(a.s-s)<32)) aiEkle({s, d:-1.75, v:gzLimit(s)/3.6*(0.85+Math.random()*0.1), yon:-1, tur:r<0.1?'otobus':r<0.17?'kamyon':'oto'}); }
     for(const a of AI){
       const lim=gzLimit(a.s)/3.6; if(a.yon>0 && a.tur==='oto') a.vH=Math.min(a.vH, lim*0.98);
       let hedef=a.yon>0 ? a.vH : lim*0.92;
@@ -3475,6 +3517,13 @@ function gzBaslat(devam){
         for(const e of R.olay){ if(e.s<a.s-1 || e.s>a.s+90) continue;
           if(e.tur==='kavsak' && (e.kontrol==='dur' || (e.kontrol==='isik' && gzIsik(e,Z.t)!=='yesil'))){ const kalan=e.s-6-a.s; if(kalan>-1){ if(e.kontrol==='dur'){ a.durdu = a.durdu===e.i ? e.i : (a.v<0.3&&kalan<4 ? e.i : a.durdu); if(a.durdu!==e.i) hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } else hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } }
           if(e.tur==='yaya' && yayalar[e.i]?.yolda){ const kalan=e.s-5-a.s; if(kalan>-1) hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } }
+      } else {
+        // karşı yön: kendi önündeki araç, ışık, DUR ve yaya geçidi (s azalarak ilerler)
+        let bosluk=1e9; for(const b of AI) if(b!==a && b.yon<0 && Math.abs(b.d-a.d)<2 && b.s<a.s) bosluk=Math.min(bosluk, a.s-b.s-(a.L+b.L)/2);
+        if(bosluk<a.v*2+8) hedef=Math.min(hedef, Math.max(0,(bosluk-6)/2.2));
+        for(const e of R.olay){ if(e.s>a.s+1 || e.s<a.s-110) continue;
+          if(e.tur==='kavsak' && (e.kontrol==='dur' || (e.kontrol==='isik' && gzIsik(e,Z.t)!=='yesil'))){ const kalan=a.s-(e.s+20); if(kalan>-1){ if(e.kontrol==='dur'){ a.durdu = a.durdu===e.i ? e.i : (a.v<0.3&&kalan<4 ? e.i : a.durdu); if(a.durdu!==e.i) hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } else hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } }
+          if(e.tur==='yaya' && yayalar[e.i]?.yolda){ const kalan=a.s-(e.s+5); if(kalan>-1) hedef=Math.min(hedef, Math.max(0,kalan/2.5)); } }
       }
       a.v += Math.max(-6*dt, Math.min(2*dt, hedef-a.v));
       a.s += a.yon*a.v*dt;
@@ -3502,7 +3551,7 @@ function gzBaslat(devam){
   // Kaldırımlarda yürüyen yayalar (şehirde kalabalık, köyde az)
   const kaldYaya=[]; let kaldIlk=true; GZ.kaldYaya=kaldYaya;
   function kaldirimGuncelle(dt){
-    const tip=gzBolge(Z.s)[2], hedefN = tip==='sehir' ? (ZAYIF_GZ?24:48) : tip==='koy' ? 10 : 0;
+    const tip=gzBolge(Z.s)[2], hedefN = tip==='sehir' ? (ZAYIF_GZ?32:68) : tip==='koy' ? 10 : 0;
     let deneme=0;
     while(kaldYaya.length<hedefN && deneme++<(kaldIlk?90:10)){
       const s = kaldIlk ? Z.s-40+Math.random()*320 : (Math.random()<0.8 ? Z.s+140+Math.random()*160 : Z.s-50-Math.random()*20);
@@ -3521,14 +3570,14 @@ function gzBaslat(devam){
   // Kesişen trafik (ışık kırmızıyken)
   function kesisenGuncelle(dt){
     for(const e of R.olay){ if(e.tur!=='kavsak' || e.s<Z.s-20 || e.s>Z.s+220) continue;
-      const bu=kesisen.filter(k=>k.e===e), son=bu[bu.length-1], bos=!son || son.u>-28;
-      if(e.kontrol==='isik'){ if(gzIsik(e,Z.t)==='kirmizi' && bu.length<4 && bos && Math.random()<dt*1.6){ kesisen.push({e, M:aracAl(Math.random()<0.08?'otobus':'oto'), u:-45, v:10+Math.random()*3, yon:Math.random()<0.5?1:-1}); } }
-      else if(bu.length<2 && bos && Math.random()<dt*0.22 && !(Math.abs(Z.s-(e.s+7))<14 && Z.v>1)){ kesisen.push({e, M:aracAl('oto'), u:-45, v:8+Math.random()*3, yon:Math.random()<0.5?1:-1}); } }
+      const bu=kesisen.filter(k=>k.e===e), son=bu[bu.length-1], bos=!son || son.u>-16;
+      if(e.kontrol==='isik'){ if(gzIsik(e,Z.t)==='kirmizi' && bu.length<4 && bos && Math.random()<dt*1.6){ kesisen.push({e, M:aracAl(Math.random()<0.08?'otobus':'oto'), u:-30, v:10+Math.random()*3, yon:Math.random()<0.5?1:-1}); } }
+      else if(bu.length<2 && bos && Math.random()<dt*0.22 && !(Math.abs(Z.s-(e.s+7))<14 && Z.v>1)){ kesisen.push({e, M:aracAl('oto'), u:-30, v:8+Math.random()*3, yon:Math.random()<0.5?1:-1}); } }
     for(let i=kesisen.length-1;i>=0;i--){ const k=kesisen[i]; k.u+=k.v*dt; const c=gzKavsakMerkez(k.e), sag={x:-Math.sin(c.th), z:Math.cos(c.th)};
       const u=k.u*k.yon, yan=k.yon*1.75*-1; const px=c.x+sag.x*u+Math.cos(c.th)*yan, pz=c.z+sag.z*u+Math.sin(c.th)*yan;
       k.M.grup.position.set(px,0,pz); k.M.grup.rotation.y=-(c.th+(k.yon>0?Math.PI/2:-Math.PI/2));
       k.icinde = Math.abs(k.u)<7;
-      if(k.u>45){ aracBirak(k.M); kesisen.splice(i,1); } }
+      if(k.u>30){ aracBirak(k.M); kesisen.splice(i,1); } }
   }
 
   // Görsel güncelleme
@@ -3553,7 +3602,7 @@ function gzBaslat(devam){
     zemin.position.set(Math.round(p.x/50)*50, -0.02, Math.round(p.z/50)*50);
     const ic = Z.kam==='ic';
     (oyuncuM.dis||[]).forEach(m=>m.visible=!ic); (oyuncuM.lambalar||[]).forEach(m=>m.visible=!ic);
-    if(ic){ const gx=p.x+Math.cos(th)*A.icI-(-Math.sin(th))*A.icYan, gz=p.z+Math.sin(th)*A.icI-Math.cos(th)*A.icYan; kam.position.set(gx,A.icY,gz); BAK.set(gx+Math.cos(th)*20, A.icY-0.22, gz+Math.sin(th)*20); kam.lookAt(BAK); kam.fov=70;
+    if(ic){ const gx=p.x+Math.cos(th)*A.icI-(-Math.sin(th))*A.icYan, gz=p.z+Math.sin(th)*A.icI-Math.cos(th)*A.icYan; kam.position.set(gx,A.icY,gz); BAK.set(gx+Math.cos(th)*20, A.icY-0.22, gz+Math.sin(th)*20); kam.lookAt(BAK); kam.fov=MOTO?80:70;
       if(kabin){ oyuncuM.grup.visible=false; kabin.g.visible=true; kabin.g.position.set(gx,A.icY,gz); kabin.g.rotation.y=-th; kabin.dortlu=!!Z.dortlu;
         const yonEl=$('#gYon'), nb=yonEl && yonEl.querySelector('b'), ns=yonEl && yonEl.querySelector('small'), okEl=yonEl && yonEl.querySelector('.gz-ok');
         kabin.ciz({yon:tus.yon||0, kmh:Math.round(Math.abs(Z.v)*3.6), lim:gzLimitArac(Z.s,T), vites:Z.vites, sinyal:Z.sinyal, kemer:Z.kemer, elFreni:Z.elFreni, km:(Z.s/1000).toFixed(1).replace('.',','),
