@@ -7253,7 +7253,7 @@ git = function(ekran, ek){
 /* ================== GÜNLÜK DERS: her akşam 20:00'de sınıfta 3D öğretmen ==================
    İçerik ve sesler ../ders/ altında (dersler.json + ses/{id}/{dil}-{n}.mp3, 8 dil, nöral ses).
    Ders sırası Türkiye saatine göre her gün değişir; 20:00'den önce dünkü dersin tekrarı izlenir. */
-const GD_KOK = (/^https?:$/.test(location.protocol) && !/ehliyetbende\.com$/.test(location.hostname)) ? '../ders/' : 'https://ehliyetbende.com/ders/';
+const GD_KOK = (!window.YolHakkiAndroid && /^https?:$/.test(location.protocol) && !/ehliyetbende\.com$/.test(location.hostname)) ? '../ders/' : 'https://ehliyetbende.com/ders/';
 const GD_DILLER = [['tr','Türkçe'],['en','English'],['ar','العربية'],['fa','فارسی'],['ru','Русский'],['fr','Français'],['it','Italiano'],['de','Deutsch']];
 const GD_SAAT = 20;
 let GD_VERI = null;
