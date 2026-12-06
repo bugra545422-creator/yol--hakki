@@ -7307,7 +7307,7 @@ function gdSinifKur(tuval){
     const bas=new T3.Mesh(new T3.SphereGeometry(0.12,18,14),L(0xE2B48C)); bas.position.y=1.17; g.add(bas); const s=new T3.Mesh(new T3.SphereGeometry(0.128,18,14,0,Math.PI*2,0,Math.PI*0.62),L(sac)); s.position.y=1.19; s.rotation.x=0.35; g.add(s); return g; };
   const ogr=[ogrenci(-2.85,0.78,0x2B1D14,0xC0392B), ogrenci(0.27,0.78,0x6B4423,0x2E7D32), ogrenci(2.35,0.78,0x111111,0xF2C21B), ogrenci(-0.27,2.38,0x3B2A1E,0x5E35B1), ogrenci(2.87,2.38,0x8C5A2B,0x37474F)];
   // ÖĞRETMEN
-  const og=new T3.Group(); S.add(og); og.position.set(-1.0,0,-2.15);
+  const og=new T3.Group(); S.add(og); og.position.set(-2.45,0,-2.25);
   const ten=L(0xE0AC84), takim=L(0x2F3A4C), gomlek=L(0xF4F6F8), kravat=L(0xB3262E), pant=L(0x262B33), ayak=L(0x1A1A1A), sacM=L(0x3A2A20);
   const parca=(geo,m,x,y,z,p=og)=>{ const k=new T3.Mesh(geo,m); k.position.set(x,y,z); k.castShadow=true; p.add(k); return k; };
   for(const s of [-1,1]){ parca(new T3.CylinderGeometry(0.075,0.065,0.82,12),pant,s*0.11,0.45,0); parca(new T3.BoxGeometry(0.12,0.08,0.26),ayak,s*0.11,0.04,0.05); }
@@ -7340,27 +7340,27 @@ function gdSinifKur(tuval){
       st.forEach(s=>{ tx.fillText((rtl?'':'• ')+s, X, y); y+= akt?70:50; }); y+=16; });
     tTex.needsUpdate=true; }
   // animasyon
-  let sesSeviye=0, konusuyor=false, isaret=0, hedefX=-1.0, sonT=0, kamT=0; const BAK=new T3.Vector3();
+  let sesSeviye=0, konusuyor=false, isaret=0, hedefX=-2.45, sonT=0, kamT=0; const BAK=new T3.Vector3();
   const ciz=(t)=>{ const dt=Math.min(0.05,(t-(sonT||t))/1000); sonT=t; kamT+=dt;
     // öğretmen: tahta önünde yavaş yürüyüş, konuşurken sınıfa döner, satır başında tahtayı gösterir
     const dx=hedefX-og.position.x; og.position.x += Math.sign(dx)*Math.min(Math.abs(dx), dt*0.6); const yur=Math.abs(dx)>0.02;
-    const yon = yur ? (dx>0?Math.PI/2:-Math.PI/2)*0.7 : (isaret>0? -0.6 : 0.25*Math.sin(t/2300));
+    const yon = yur ? (dx>0?Math.PI/2:-Math.PI/2)*0.7 : (isaret>0? 0.75 : 0.3+0.2*Math.sin(t/2300));
     og.rotation.y += (yon-og.rotation.y)*Math.min(1,dt*3);
     const nefes=Math.sin(t/700)*0.006; govde.scale.y=1+nefes;
     const ad=yur? Math.sin(t/180):0; og.children.forEach(()=>{}); og.position.y = yur? Math.abs(Math.sin(t/180))*0.02 : 0;
-    basG.rotation.y = isaret>0 ? -0.8 : 0.18*Math.sin(t/1700); basG.rotation.x = konusuyor ? 0.05*Math.sin(t/260) : 0;
+    basG.rotation.y = isaret>0 ? 0.7 : -0.15+0.18*Math.sin(t/1700); basG.rotation.x = konusuyor ? 0.05*Math.sin(t/260) : 0;
     isaret=Math.max(0,isaret-dt);
     const hedefOmuz = isaret>0 ? -2.1 : (konusuyor ? -0.35-0.25*Math.sin(t/520) : -0.08);
-    sagK.om.rotation.x += (hedefOmuz - sagK.om.rotation.x)*Math.min(1,dt*5); sagK.om.rotation.z = isaret>0 ? 0.5 : 0.08; sagK.dir.rotation.x = isaret>0 ? -0.15 : (konusuyor? -0.9-0.2*Math.sin(t/430):-0.15);
+    sagK.om.rotation.x += (hedefOmuz - sagK.om.rotation.x)*Math.min(1,dt*5); sagK.om.rotation.z = isaret>0 ? 0.35 : 0.08; sagK.dir.rotation.x = isaret>0 ? -0.15 : (konusuyor? -0.9-0.2*Math.sin(t/430):-0.15);
     solK.om.rotation.x = yur? ad*0.35 : (konusuyor? -0.2+0.15*Math.sin(t/610+1):0.02); solK.om.rotation.z=-0.08; solK.dir.rotation.x = konusuyor? -0.7+0.25*Math.sin(t/380) : -0.1;
     agiz.scale.y = 1 + (konusuyor ? Math.min(5, sesSeviye*9) : 0); agiz.position.y = 0.04 - (agiz.scale.y-1)*0.002;
     ogr.forEach((o,i)=>{ o.children[1].rotation.y = 0.12*Math.sin(t/1900+i); o.rotation.z = 0.02*Math.sin(t/2500+i*2); });
     // kamera: yavaş çekim, öğrenci sırasından tahtaya
-    const a=Math.sin(kamT*0.07); kam.position.set(-0.2+a*0.9, 1.5+0.05*Math.sin(kamT*0.11), 2.15-0.25*Math.cos(kamT*0.05)); BAK.set(og.position.x*0.3, 1.72, -3.0); kam.lookAt(BAK);
+    const a=Math.sin(kamT*0.07); kam.position.set(-0.2+a*0.9, 1.5+0.05*Math.sin(kamT*0.11), 2.15-0.25*Math.cos(kamT*0.05)); BAK.set(-0.45+og.position.x*0.12, 1.72, -3.0); kam.lookAt(BAK);
     R.render(S,kam); };
   const boyut=()=>{ const w=tuval.clientWidth||640, h=tuval.clientHeight||360; R.setSize(w,h,false); kam.aspect=w/h; kam.updateProjectionMatrix(); };
   boyut();
-  return { ciz, boyut, tahtaCiz, set seviye(v){ sesSeviye=v; }, set konus(v){ konusuyor=v; }, isaretEt(){ isaret=1.6; hedefX = -0.6 + Math.random()*0.8; }, yuru(x){ hedefX=x; },
+  return { ciz, boyut, tahtaCiz, set seviye(v){ sesSeviye=v; }, set konus(v){ konusuyor=v; }, isaretEt(){ isaret=1.6; hedefX = -2.5 + Math.random()*0.35; }, yuru(x){ hedefX=Math.max(-3.4, Math.min(-2.2, x)); },
     birak(){ R.dispose(); R.forceContextLoss && R.forceContextLoss(); } };
 }
 
@@ -7393,7 +7393,7 @@ async function gunlukDersSayfa(){
     ses.onerror=()=>{ // ses dosyası yoksa tarayıcı sesine düş
       const m=satirlar()[i]; if(sesVar()){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(m); u.lang=gdDil(); u.onend=()=>ses.onended(); speechSynthesis.speak(u); return; }catch(e){} } setTimeout(()=>ses.onended(), Math.max(3000, m.length*70)); };
   };
-  const satirCal=()=>{ tahta(); ilerle(); const m=satirlar()[i]; $('#gdAlt').textContent=m; sinif.konus=true; if(i===0 || i===ders.satir.length-1 || Math.random()<0.6) sinif.isaretEt(); else sinif.yuru(-1.6+Math.random()*1.6);
+  const satirCal=()=>{ tahta(); ilerle(); const m=satirlar()[i]; $('#gdAlt').textContent=m; sinif.konus=true; if(i===0 || i===ders.satir.length-1 || Math.random()<0.6) sinif.isaretEt(); else sinif.yuru(-3.3+Math.random()*1.0);
     ses.src=`${GD_KOK}ses/${ders.id}/${gdDil()}-${i}.mp3`; ses.play().catch(()=>ses.onerror()); };
   $('#gdOyna').onclick=()=>{ sesKur(); try{ ctx && ctx.resume(); }catch(e){}
     if(bitti){ bitti=false; i=0; }
