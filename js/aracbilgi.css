@@ -29,3 +29,9 @@
 .ab-ortu{position:fixed;inset:0;z-index:9999;background:#CDD3DA}
 .ab-pist-btn{background:#1E6FD0 !important;color:#fff !important;border-color:#1E6FD0 !important}
 .ab-pist-btn[aria-selected="true"]{outline:3px solid #F2C21B}
+
+.ab-yuru{position:absolute;right:12px;bottom:84px;display:grid;grid-template-columns:repeat(3,42px);grid-template-rows:repeat(2,42px);gap:6px;z-index:3}
+.ab-yuru button{border:0;border-radius:12px;background:rgba(17,22,34,.78);color:#fff;font-size:16px;cursor:pointer;touch-action:none;user-select:none}
+.ab-yuru [data-y=i]{grid-column:2;grid-row:1}.ab-yuru [data-y=s]{grid-column:1;grid-row:2}.ab-yuru [data-y=g]{grid-column:2;grid-row:2}.ab-yuru [data-y=d]{grid-column:3;grid-row:2}
+.ab-yuru .ab-goz{grid-column:3;grid-row:1;background:#F2C21B;color:#14181B}
+.ab-ipucu-bak{position:absolute;left:50%;transform:translateX(-50%);bottom:150px;background:rgba(17,22,34,.7);color:#fff;font-size:.75rem;padding:4px 10px;border-radius:999px;pointer-events:none}

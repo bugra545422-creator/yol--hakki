@@ -419,7 +419,7 @@
     function git(ad, ani = true) {
       const b0 = BAKIS[ad] || BAKIS.genel; if (!b0.k) return;
       const dis = ['lastik', 'mYan', 'mSag', 'kaput', 'bagaj', 'mGidon'].includes(ad), dar = kam.aspect < 0.8;
-      let b = { h: b0.h, k: dar && dis ? b0.h.clone().add(b0.k.clone().sub(b0.h).multiplyScalar(1.75)) : b0.k, f: dar && !dis ? Math.min(86, b0.f + 18) : b0.f };
+      let b = { h: b0.h, k: b0.h.clone().add(b0.k.clone().sub(b0.h).multiplyScalar(dar && dis ? 2.1 : dis ? 1.35 : 1.0)), f: Math.min(90, (dar && !dis ? b0.f + 18 : b0.f) + (dis ? 0 : 8)) };
       if (b0.gosterge) {
         // Gösterge yüzünü ekrana sığdır (yatay ekranda tam genişlik, dikey ekranda orta bölüm); kamera yüzün tam önünden bakar
         const G = b0.gosterge, f = 40, yatay = Math.atan(Math.tan(f * Math.PI / 360) * kam.aspect), gen = kam.aspect < 1 ? G.gen[1] : G.gen[0];
@@ -483,7 +483,38 @@
       const h = hits.find(x => x.object.userData.parca);
       if (h) cevapla(h.object.userData.parca);
     }
-    tuval.addEventListener('click', sec);
+    // ---- Serbest bakış: sürükle = başını çevir, ok düğmeleri / WASD = yürü, tekerlek / iki parmak = yakınlaştır ----
+    const bakis = { yaw: 0, pitch: 0, sur: null, oynadi: false, yuru: { i: 0, y: 0 }, pin: null };
+    const yonAl = () => { const d = (hedefBak || V(0, 1, 0)).clone().sub(kam.position).normalize(); bakis.yaw = Math.atan2(d.z, d.x); bakis.pitch = Math.asin(Math.max(-1, Math.min(1, d.y))); };
+    const yonUygula = () => { const c = Math.cos(bakis.pitch); hedefBak = kam.position.clone().add(V(Math.cos(bakis.yaw) * c, Math.sin(bakis.pitch), Math.sin(bakis.yaw) * c)); kam.lookAt(hedefBak); };
+    tuval.style.touchAction = 'none';
+    tuval.addEventListener('pointerdown', e => { if (anim) return; bakis.sur = { x: e.clientX, y: e.clientY, id: e.pointerId }; bakis.oynadi = false; yonAl(); });
+    tuval.addEventListener('pointermove', e => { const s0 = bakis.sur; if (!s0 || s0.id !== e.pointerId || bakis.pin) return; const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+      if (!bakis.oynadi && Math.hypot(dx, dy) < 6) return; bakis.oynadi = true; s0.x = e.clientX; s0.y = e.clientY;
+      const hiz = (kam.fov / 60) * 0.0034; bakis.yaw -= dx * hiz; bakis.pitch = Math.max(-1.25, Math.min(1.25, bakis.pitch + dy * hiz)); yonUygula(); });
+    const birak = () => { bakis.sur = null; }; tuval.addEventListener('pointerup', birak); tuval.addEventListener('pointercancel', birak);
+    const zoom = k => { kam.fov = Math.max(28, Math.min(95, kam.fov * k)); kam.updateProjectionMatrix(); };
+    tuval.addEventListener('wheel', e => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.08 : 0.92); }, { passive: false });
+    tuval.addEventListener('touchstart', e => { if (e.touches.length === 2) bakis.pin = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+    tuval.addEventListener('touchmove', e => { if (e.touches.length === 2 && bakis.pin) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); zoom(bakis.pin / d); bakis.pin = d; } }, { passive: true });
+    tuval.addEventListener('touchend', e => { if (e.touches.length < 2) bakis.pin = null; }, { passive: true });
+    // Yürüme: göz yüksekliği 1,65 m, aracın çevresinde 9 m'lik alan
+    const yuruKutu = document.createElement('div'); yuruKutu.className = 'ab-yuru';
+    yuruKutu.innerHTML = '<button data-y="i" aria-label="İleri yürü">▲</button><button data-y="s" aria-label="Sola yürü">◀</button><button data-y="g" aria-label="Geri yürü">▼</button><button data-y="d" aria-label="Sağa yürü">▶</button><button data-y="goz" class="ab-goz" aria-label="İnsan gözü yüksekliğine geç">👁</button>';
+    kap.appendChild(yuruKutu);
+    const tus = (k, v) => { if (k === 'i') bakis.yuru.i = v; if (k === 'g') bakis.yuru.i = -v; if (k === 's') bakis.yuru.y = -v; if (k === 'd') bakis.yuru.y = v; };
+    yuruKutu.querySelectorAll('[data-y]').forEach(b => { const k = b.dataset.y;
+      if (k === 'goz') { b.onclick = () => { anim = null; yonAl(); kam.position.y = 1.65; bakis.pitch = Math.max(-0.5, Math.min(0.3, bakis.pitch)); kam.fov = 62; kam.updateProjectionMatrix(); yonUygula(); }; return; }
+      b.addEventListener('pointerdown', e => { e.preventDefault(); anim = null; yonAl(); tus(k, 1); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => tus(k, 0))); });
+    const klavye = e => { const m = { w: 'i', ArrowUp: 'i', s: 'g', ArrowDown: 'g', a: 's', ArrowLeft: 's', d: 'd', ArrowRight: 'd' }[e.key]; if (!m || !calis) return; if (e.type === 'keydown' && !e.repeat) { anim = null; yonAl(); } tus(m, e.type === 'keydown' ? 1 : 0); };
+    document.addEventListener('keydown', klavye); document.addEventListener('keyup', klavye);
+    let sonT = 0;
+    const yuruAdim = t => { const dt = Math.min(0.05, (t - (sonT || t)) / 1000); sonT = t; const { i, y } = bakis.yuru; if (!i && !y) return;
+      const fx = Math.cos(bakis.yaw), fz = Math.sin(bakis.yaw), v = 1.6 * dt; const p = kam.position;
+      p.x += (fx * i - fz * y) * v; p.z += (fz * i + fx * y) * v; if (p.y > 2.2 || p.y < 1.2) p.y += (1.65 - p.y) * Math.min(1, dt * 4);
+      const r = Math.hypot(p.x, p.z); if (r > 9) { p.x *= 9 / r; p.z *= 9 / r; } yonUygula(); };
+    tuval.addEventListener('click', e => { if (bakis.oynadi) { bakis.oynadi = false; return; } sec(e); });
     // Eğitim modunda üzerine gelince ad etiketi
     const etk = document.createElement('div'); etk.className = 'ab-etiket'; kap.appendChild(etk);
     tuval.addEventListener('pointermove', e => {
@@ -497,8 +528,8 @@
     function boyut() { const w = kap.clientWidth, h = kap.clientHeight; R.setSize(w, h, false); kam.aspect = w / h; kam.updateProjectionMatrix(); if (sorular && sorular[si] && !anim) git(bitti ? 'genel' : sorular[si].v, false); }
     const ro = new ResizeObserver(boyut); ro.observe(kap); boyut();
     let calis = true;
-    function dongu(t) { if (!calis) return; if (anim) anim(t); R.render(S, kam); requestAnimationFrame(dongu); }
-    function kapat() { calis = false; ro.disconnect(); R.dispose(); kap.innerHTML = ''; kap.classList.remove('ab-kap'); ayar.kapat && ayar.kapat(); }
+    function dongu(t) { if (!calis) return; if (anim) anim(t); else yuruAdim(t); R.render(S, kam); requestAnimationFrame(dongu); }
+    function kapat() { calis = false; document.removeEventListener('keydown', klavye); document.removeEventListener('keyup', klavye); ro.disconnect(); R.dispose(); kap.innerHTML = ''; kap.classList.remove('ab-kap'); ayar.kapat && ayar.kapat(); }
     git(sorular[0].v, false); arayuz(); requestAnimationFrame(dongu);
     const atla = i => { si = i; bulunan.clear(); temizle(); arayuz(); git(sorular[si].v, false); };
     return { kapat, git, atla, cevapla: id => cevapla(id), sorular, _sahne: S, _kam: kam };

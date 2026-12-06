@@ -102,6 +102,19 @@ service cloud.firestore {
     }
 
     // Canlı güzergah yarışı: lobi belgesi + her oyuncunun kendi konum belgesi
+    // Online 7/24 açık oda: giriş yapan herkes odadakileri okur, yalnızca kendi konum belgesini yazar/siler
+    match /oda/{rota}/o/{uid} {
+      allow read: if girisli();
+      allow create, update: if girisli() && request.auth.uid == uid
+        && rota in ['klasik', 'otoyol', 'dag', 'sehir', 'koy']
+        && request.resource.data.size() <= 12
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+        && request.resource.data.tur in ['oto', 'moto', 'kamyon', 'otobus', 'tir']
+        && request.resource.data.s is number && request.resource.data.puan is int
+        && request.resource.data.guncel is int;
+      allow delete: if girisli() && request.auth.uid == uid;
+    }
+
     match /gzcanli/{kod} {
       allow read: if girisli();
       allow create: if girisli() && request.resource.data.kurucu == request.auth.uid

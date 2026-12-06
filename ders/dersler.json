@@ -1,0 +1,752 @@
+[
+{
+"id": "kavsak",
+"baslik": {
+"tr": "Kavşaklarda geçiş üstünlüğü",
+"en": "Right of way at intersections",
+"ar": "أولوية المرور في التقاطعات",
+"fa": "حق تقدم در تقاطع‌ها",
+"ru": "Приоритет на перекрёстках",
+"fr": "La priorité aux intersections",
+"it": "La precedenza agli incroci",
+"de": "Vorfahrt an Kreuzungen"
+},
+"satir": [
+{
+"tr": "Bugün sınavda en çok sorulan konulardan birini işliyoruz: kavşaklarda geçiş üstünlüğü.",
+"en": "Today we cover one of the most frequently asked exam topics: right of way at intersections.",
+"ar": "نتناول اليوم أحد أكثر المواضيع ورودًا في الامتحان: أولوية المرور في التقاطعات.",
+"fa": "امروز یکی از پرتکرارترین موضوعات امتحان را بررسی می‌کنیم: حق تقدم در تقاطع‌ها.",
+"ru": "Сегодня разбираем одну из самых частых тем экзамена: приоритет на перекрёстках.",
+"fr": "Aujourd'hui, nous voyons l'un des sujets les plus fréquents à l'examen : la priorité aux intersections.",
+"it": "Oggi trattiamo uno degli argomenti più frequenti all'esame: la precedenza agli incroci.",
+"de": "Heute behandeln wir eines der häufigsten Prüfungsthemen: die Vorfahrt an Kreuzungen."
+},
+{
+"tr": "Kontrolsüz kavşakta geçiş hakkı, sağdan gelen araca aittir.",
+"en": "At an uncontrolled intersection, the vehicle coming from the right has the right of way.",
+"ar": "في التقاطع غير المنظَّم، تكون الأولوية للمركبة القادمة من اليمين.",
+"fa": "در تقاطع بدون کنترل، حق تقدم با خودرویی است که از سمت راست می‌آید.",
+"ru": "На нерегулируемом перекрёстке преимущество имеет транспорт, приближающийся справа.",
+"fr": "À une intersection non réglementée, la priorité revient au véhicule venant de droite.",
+"it": "In un incrocio non regolato, la precedenza spetta al veicolo che proviene da destra.",
+"de": "An einer ungeregelten Kreuzung hat das von rechts kommende Fahrzeug Vorfahrt."
+},
+{
+"tr": "Ana yol üzerindeki araçlar, tali yoldan gelenlere göre önceliklidir.",
+"en": "Vehicles on the main road have priority over those coming from a side road.",
+"ar": "المركبات على الطريق الرئيسي لها الأولوية على القادمة من الطريق الفرعي.",
+"fa": "خودروهای جاده اصلی نسبت به خودروهای جاده فرعی حق تقدم دارند.",
+"ru": "Транспорт на главной дороге имеет преимущество перед выезжающим со второстепенной.",
+"fr": "Les véhicules sur la route principale sont prioritaires sur ceux venant d’une route secondaire.",
+"it": "I veicoli sulla strada principale hanno la precedenza su quelli provenienti da una strada secondaria.",
+"de": "Fahrzeuge auf der Hauptstraße haben Vorrang vor denen aus einer Nebenstraße."
+},
+{
+"tr": "Dönel kavşakta geçiş hakkı, kavşağın içindeki araçlarındır; girmeden önce yol verin.",
+"en": "In a roundabout, vehicles already inside have the right of way; yield before entering.",
+"ar": "في الدوار تكون الأولوية للمركبات داخله؛ أفسح الطريق قبل الدخول.",
+"fa": "در میدان، حق تقدم با خودروهای داخل میدان است؛ پیش از ورود راه بدهید.",
+"ru": "На круговом движении преимущество у тех, кто уже в круге; уступите перед въездом.",
+"fr": "Dans un giratoire, les véhicules déjà engagés sont prioritaires ; cédez le passage avant d’entrer.",
+"it": "Nella rotatoria hanno la precedenza i veicoli già all’interno; date precedenza prima di entrare.",
+"de": "Im Kreisverkehr haben die Fahrzeuge im Kreis Vorfahrt; vor der Einfahrt Vorfahrt gewähren."
+},
+{
+"tr": "Trafik görevlisinin işareti; ışıklardan, levhalardan ve kurallardan önce gelir.",
+"en": "A traffic officer's signal comes before traffic lights, signs and rules.",
+"ar": "إشارة شرطي المرور تتقدم على الإشارات الضوئية واللافتات والقواعد.",
+"fa": "علامت مأمور راهنمایی بر چراغ‌ها، تابلوها و قوانین مقدم است.",
+"ru": "Сигнал регулировщика важнее светофоров, знаков и общих правил.",
+"fr": "Le signal d’un agent de circulation prime sur les feux, les panneaux et les règles.",
+"it": "Il segnale dell’agente del traffico prevale su semafori, cartelli e regole.",
+"de": "Das Zeichen eines Verkehrspolizisten geht Ampeln, Schildern und Regeln vor."
+},
+{
+"tr": "Sınav sorusu: Kontrolsüz kavşakta ilk geçiş hakkı kimindir? Doğru cevap: sağdan gelen aracındır.",
+"en": "Exam question: Who has the right of way at an uncontrolled intersection? Correct answer: the vehicle coming from the right.",
+"ar": "سؤال الامتحان: لمن الأولوية في التقاطع غير المنظَّم؟ الإجابة الصحيحة: للمركبة القادمة من اليمين.",
+"fa": "سؤال امتحان: در تقاطع بدون کنترل حق تقدم با کیست؟ پاسخ درست: با خودرویی که از راست می‌آید.",
+"ru": "Вопрос экзамена: у кого преимущество на нерегулируемом перекрёстке? Правильный ответ: у транспорта справа.",
+"fr": "Question d’examen : qui a la priorité à une intersection non réglementée ? Bonne réponse : le véhicule venant de droite.",
+"it": "Domanda d’esame: chi ha la precedenza in un incrocio non regolato? Risposta corretta: il veicolo che proviene da destra.",
+"de": "Prüfungsfrage: Wer hat an einer ungeregelten Kreuzung Vorfahrt? Richtige Antwort: das Fahrzeug von rechts."
+}
+]
+},
+{
+"id": "mesafe",
+"baslik": {
+"tr": "Takip mesafesi ve hız sınırları",
+"en": "Following distance and speed limits",
+"ar": "مسافة الأمان وحدود السرعة",
+"fa": "فاصله ایمنی و محدودیت سرعت",
+"ru": "Дистанция и ограничения скорости",
+"fr": "Distance de sécurité et limitations de vitesse",
+"it": "Distanza di sicurezza e limiti di velocità",
+"de": "Sicherheitsabstand und Tempolimits"
+},
+"satir": [
+{
+"tr": "Bugünkü dersimiz: takip mesafesi ve hız sınırları.",
+"en": "Today's lesson: following distance and speed limits.",
+"ar": "درس اليوم: مسافة الأمان وحدود السرعة.",
+"fa": "درس امروز: فاصله ایمنی و محدودیت سرعت.",
+"ru": "Тема урока: дистанция и ограничения скорости.",
+"fr": "Leçon du jour : distance de sécurité et limitations de vitesse.",
+"it": "La lezione di oggi: distanza di sicurezza e limiti di velocità.",
+"de": "Die heutige Lektion: Sicherheitsabstand und Tempolimits."
+},
+{
+"tr": "Takip mesafesi en az, hızın kilometre cinsinden yarısı kadar metre olmalıdır.",
+"en": "Your following distance in metres should be at least half of your speed in kilometres per hour.",
+"ar": "يجب أن تكون مسافة الأمان بالأمتار نصف السرعة بالكيلومتر في الساعة على الأقل.",
+"fa": "فاصله ایمنی به متر باید دست‌کم نصف سرعت به کیلومتر بر ساعت باشد.",
+"ru": "Дистанция в метрах должна быть не меньше половины скорости в километрах в час.",
+"fr": "La distance de sécurité en mètres doit être au moins la moitié de votre vitesse en km/h.",
+"it": "La distanza di sicurezza in metri deve essere almeno la metà della velocità in km/h.",
+"de": "Der Abstand in Metern sollte mindestens die Hälfte der Geschwindigkeit in km/h betragen."
+},
+{
+"tr": "Örneğin saatte 90 kilometre hızla giderken, öndeki araçla en az 45 metre mesafe bırakın.",
+"en": "For example, at 90 kilometres per hour, keep at least 45 metres from the vehicle ahead.",
+"ar": "مثلًا عند السير بسرعة 90 كيلومترًا في الساعة، اترك 45 مترًا على الأقل عن المركبة الأمامية.",
+"fa": "مثلاً با سرعت ۹۰ کیلومتر بر ساعت، دست‌کم ۴۵ متر از خودروی جلویی فاصله بگیرید.",
+"ru": "Например, на скорости 90 км/ч держите не менее 45 метров до впереди идущей машины.",
+"fr": "Par exemple, à 90 km/h, gardez au moins 45 mètres avec le véhicule qui précède.",
+"it": "Ad esempio, a 90 km/h mantenete almeno 45 metri dal veicolo che precede.",
+"de": "Bei 90 km/h halten Sie also mindestens 45 Meter Abstand zum Vorausfahrenden."
+},
+{
+"tr": "Otomobiller için yerleşim yeri içinde azami hız 50, şehirlerarası iki yönlü yollarda 90 kilometredir.",
+"en": "For cars, the speed limit is 50 in built-up areas and 90 kilometres per hour on two-way intercity roads.",
+"ar": "الحد الأقصى لسرعة السيارات 50 داخل المدن و90 كيلومترًا في الساعة على الطرق بين المدن ذات الاتجاهين.",
+"fa": "حداکثر سرعت خودروی سواری در شهر ۵۰ و در جاده‌های دوطرفه بین‌شهری ۹۰ کیلومتر است.",
+"ru": "Для легковых машин предел 50 км/ч в населённых пунктах и 90 км/ч на двусторонних междугородних дорогах.",
+"fr": "Pour les voitures, la limite est de 50 en agglomération et de 90 km/h sur les routes interurbaines à double sens.",
+"it": "Per le auto il limite è 50 nei centri abitati e 90 km/h sulle strade extraurbane a doppio senso.",
+"de": "Für Pkw gilt innerorts 50 und auf zweispurigen Überlandstraßen 90 km/h."
+},
+{
+"tr": "Yağmur, sis ve buzlu yollarda hızınızı düşürün ve takip mesafesini artırın.",
+"en": "In rain, fog and on icy roads, slow down and increase your following distance.",
+"ar": "في المطر والضباب وعلى الطرق الجليدية خفّف سرعتك وزِد مسافة الأمان.",
+"fa": "در باران، مه و جاده یخ‌زده سرعت را کم و فاصله را بیشتر کنید.",
+"ru": "В дождь, туман и гололёд снижайте скорость и увеличивайте дистанцию.",
+"fr": "Sous la pluie, dans le brouillard et sur le verglas, ralentissez et augmentez la distance.",
+"it": "Con pioggia, nebbia e ghiaccio rallentate e aumentate la distanza.",
+"de": "Bei Regen, Nebel und Glätte langsamer fahren und den Abstand vergrößern."
+},
+{
+"tr": "Sınav sorusu: Saatte 80 kilometre hızla giden bir araç, en az kaç metre takip mesafesi bırakmalıdır? Doğru cevap: 40 metre.",
+"en": "Exam question: A car travelling at 80 kilometres per hour must keep at least how many metres? Correct answer: 40 metres.",
+"ar": "سؤال الامتحان: كم مترًا على الأقل يجب أن تترك مركبة تسير بسرعة 80 كيلومترًا في الساعة؟ الإجابة الصحيحة: 40 مترًا.",
+"fa": "سؤال امتحان: خودرویی با سرعت ۸۰ کیلومتر بر ساعت دست‌کم چند متر فاصله باید بگیرد؟ پاسخ درست: ۴۰ متر.",
+"ru": "Вопрос экзамена: какую минимальную дистанцию держать на скорости 80 км/ч? Правильный ответ: 40 метров.",
+"fr": "Question d’examen : à 80 km/h, quelle distance minimale faut-il garder ? Bonne réponse : 40 mètres.",
+"it": "Domanda d’esame: a 80 km/h quale distanza minima bisogna mantenere? Risposta corretta: 40 metri.",
+"de": "Prüfungsfrage: Welchen Mindestabstand braucht man bei 80 km/h? Richtige Antwort: 40 Meter."
+}
+]
+},
+{
+"id": "ilkyardim",
+"baslik": {
+"tr": "İlk yardımda temel yaşam desteği",
+"en": "Basic life support in first aid",
+"ar": "دعم الحياة الأساسي في الإسعافات الأولية",
+"fa": "حمایت پایه از حیات در کمک‌های اولیه",
+"ru": "Базовая реанимация в первой помощи",
+"fr": "Les gestes de premiers secours",
+"it": "Il supporto vitale di base nel primo soccorso",
+"de": "Basismaßnahmen der Ersten Hilfe"
+},
+"satir": [
+{
+"tr": "Bugün ilk yardım dersindeyiz: temel yaşam desteği.",
+"en": "Today we are in our first aid lesson: basic life support.",
+"ar": "نحن اليوم في درس الإسعافات الأولية: دعم الحياة الأساسي.",
+"fa": "امروز درس کمک‌های اولیه داریم: حمایت پایه از حیات.",
+"ru": "Сегодня урок первой помощи: базовая сердечно-лёгочная реанимация.",
+"fr": "Aujourd'hui, leçon de premiers secours : les gestes qui sauvent.",
+"it": "Oggi lezione di primo soccorso: il supporto vitale di base.",
+"de": "Heute geht es um Erste Hilfe: die lebensrettenden Basismaßnahmen."
+},
+{
+"tr": "Önce kendi güvenliğinizi sağlayın, olay yerini işaretleyin ve 112'yi arayın.",
+"en": "First make sure you are safe, mark the scene and call 112.",
+"ar": "أولًا أمّن سلامتك، ثم علّم مكان الحادث واتصل بالرقم 112.",
+"fa": "ابتدا ایمنی خودتان را تأمین کنید، محل حادثه را علامت‌گذاری کنید و با ۱۱۲ تماس بگیرید.",
+"ru": "Сначала обеспечьте свою безопасность, обозначьте место происшествия и вызовите помощь по номеру сто двенадцать.",
+"fr": "D'abord, assurez votre sécurité, balisez les lieux et appelez le 112.",
+"it": "Prima mettetevi in sicurezza, segnalate il luogo e chiamate il 112.",
+"de": "Zuerst für die eigene Sicherheit sorgen, die Unfallstelle absichern und 112 anrufen."
+},
+{
+"tr": "Bilinci kontrol etmek için omuzlarından hafifçe sarsarak seslenin.",
+"en": "To check consciousness, gently shake the shoulders and speak loudly.",
+"ar": "لفحص الوعي، هزّ الكتفين برفق وناده بصوت عالٍ.",
+"fa": "برای بررسی هوشیاری، شانه‌ها را آرام تکان دهید و صدا بزنید.",
+"ru": "Чтобы проверить сознание, слегка потрясите за плечи и громко окликните.",
+"fr": "Pour vérifier la conscience, secouez doucement les épaules et parlez fort.",
+"it": "Per verificare la coscienza, scuotete delicatamente le spalle e chiamate ad alta voce.",
+"de": "Zur Bewusstseinsprüfung sanft an den Schultern rütteln und laut ansprechen."
+},
+{
+"tr": "Hava yolunu açmak için baş geriye, çene yukarı pozisyonu verilir.",
+"en": "To open the airway, tilt the head back and lift the chin.",
+"ar": "لفتح مجرى الهواء، أمِل الرأس إلى الخلف وارفع الذقن.",
+"fa": "برای باز کردن راه هوایی، سر را به عقب و چانه را بالا ببرید.",
+"ru": "Чтобы открыть дыхательные пути, запрокиньте голову и поднимите подбородок.",
+"fr": "Pour libérer les voies aériennes, basculez la tête en arrière et relevez le menton.",
+"it": "Per aprire le vie aeree, inclinate la testa all’indietro e sollevate il mento.",
+"de": "Zum Freimachen der Atemwege den Kopf nach hinten neigen und das Kinn anheben."
+},
+{
+"tr": "Yetişkinde kalp masajı dakikada 100 ile 120 bası hızında, 30 bası ve 2 suni solunum şeklinde yapılır.",
+"en": "For adults, chest compressions are given at 100 to 120 per minute, in cycles of 30 compressions and 2 rescue breaths.",
+"ar": "للبالغين يُجرى تدليك القلب بمعدل 100 إلى 120 ضغطة في الدقيقة، بدورات من 30 ضغطة ونفسين.",
+"fa": "در بزرگسالان ماساژ قلبی با سرعت ۱۰۰ تا ۱۲۰ فشار در دقیقه و به‌صورت ۳۰ فشار و ۲ تنفس انجام می‌شود.",
+"ru": "Взрослому делают 100–120 компрессий в минуту, циклами по 30 компрессий и 2 вдоха.",
+"fr": "Chez l'adulte, on fait 100 à 120 compressions par minute, par cycles de 30 compressions et 2 insufflations.",
+"it": "Nell'adulto si eseguono 100-120 compressioni al minuto, in cicli di 30 compressioni e 2 ventilazioni.",
+"de": "Bei Erwachsenen 100 bis 120 Kompressionen pro Minute, im Wechsel 30 Kompressionen und 2 Beatmungen."
+},
+{
+"tr": "Sınav sorusu: Yetişkinde kalp masajı ve suni solunum oranı nedir? Doğru cevap: 30'a 2.",
+"en": "Exam question: What is the ratio of compressions to breaths for an adult? Correct answer: 30 to 2.",
+"ar": "سؤال الامتحان: ما نسبة الضغطات إلى الأنفاس عند البالغ؟ الإجابة الصحيحة: 30 إلى 2.",
+"fa": "سؤال امتحان: نسبت ماساژ قلبی به تنفس در بزرگسال چیست؟ پاسخ درست: ۳۰ به ۲.",
+"ru": "Вопрос экзамена: каково соотношение компрессий и вдохов у взрослого? Правильный ответ: 30 к 2.",
+"fr": "Question d'examen : quel est le rapport compressions-insufflations chez l'adulte ? Bonne réponse : 30 pour 2.",
+"it": "Domanda d'esame: qual è il rapporto compressioni-ventilazioni nell'adulto? Risposta corretta: 30 a 2.",
+"de": "Prüfungsfrage: Wie ist das Verhältnis von Kompressionen zu Beatmungen beim Erwachsenen? Richtige Antwort: 30 zu 2."
+}
+]
+},
+{
+"id": "levha",
+"baslik": {
+"tr": "Trafik levhalarını tanıyalım",
+"en": "Getting to know traffic signs",
+"ar": "التعرّف على إشارات المرور",
+"fa": "آشنایی با تابلوهای راهنمایی",
+"ru": "Знакомимся с дорожными знаками",
+"fr": "Bien connaître les panneaux",
+"it": "Conoscere i segnali stradali",
+"de": "Verkehrszeichen kennenlernen"
+},
+"satir": [
+{
+"tr": "Bugün trafik levhalarını tanıyoruz.",
+"en": "Today we learn to recognise traffic signs.",
+"ar": "نتعرّف اليوم على إشارات المرور.",
+"fa": "امروز با تابلوهای راهنمایی و رانندگی آشنا می‌شویم.",
+"ru": "Сегодня учимся распознавать дорожные знаки.",
+"fr": "Aujourd'hui, nous apprenons à reconnaître les panneaux.",
+"it": "Oggi impariamo a riconoscere i segnali stradali.",
+"de": "Heute lernen wir die Verkehrszeichen kennen."
+},
+{
+"tr": "Üçgen biçimli ve kırmızı kenarlı levhalar tehlike uyarı levhalarıdır.",
+"en": "Triangular signs with a red border are danger warning signs.",
+"ar": "اللافتات المثلثة ذات الحافة الحمراء هي لافتات تحذير من الخطر.",
+"fa": "تابلوهای مثلثی با حاشیه قرمز، تابلوهای هشدار خطر هستند.",
+"ru": "Треугольные знаки с красной каймой — предупреждающие.",
+"fr": "Les panneaux triangulaires à bord rouge signalent un danger.",
+"it": "I segnali triangolari con bordo rosso sono segnali di pericolo.",
+"de": "Dreieckige Schilder mit rotem Rand sind Gefahrzeichen."
+},
+{
+"tr": "Yuvarlak ve kırmızı çerçeveli levhalar yasaklama, mavi yuvarlak levhalar ise mecburiyet bildirir.",
+"en": "Round signs with a red frame show a prohibition, while round blue signs show an obligation.",
+"ar": "اللافتات الدائرية ذات الإطار الأحمر تعني المنع، أما الدائرية الزرقاء فتعني الإلزام.",
+"fa": "تابلوهای گرد با قاب قرمز ممنوعیت و تابلوهای گرد آبی الزام را نشان می‌دهند.",
+"ru": "Круглые знаки с красной каймой — запрещающие, круглые синие — предписывающие.",
+"fr": "Les panneaux ronds cerclés de rouge indiquent une interdiction, les ronds bleus une obligation.",
+"it": "I segnali rotondi con cornice rossa indicano un divieto, quelli rotondi blu un obbligo.",
+"de": "Runde Schilder mit rotem Rand verbieten etwas, runde blaue Schilder schreiben etwas vor."
+},
+{
+"tr": "Sekizgen biçimli DUR levhasında tam durmak ve yol vermek zorunludur.",
+"en": "At the octagonal STOP sign you must come to a complete stop and give way.",
+"ar": "عند لافتة قف الثمانية يجب التوقف التام وإفساح الطريق.",
+"fa": "در تابلوی هشت‌ضلعی ایست، توقف کامل و حق تقدم دادن الزامی است.",
+"ru": "У восьмиугольного знака «СТОП» обязательна полная остановка и уступка дороги.",
+"fr": "Au panneau STOP octogonal, l'arrêt complet et la cession du passage sont obligatoires.",
+"it": "Al segnale ottagonale di STOP è obbligatorio fermarsi completamente e dare precedenza.",
+"de": "Am achteckigen STOP-Schild muss man vollständig anhalten und Vorfahrt gewähren."
+},
+{
+"tr": "Ters üçgen biçimli YOL VER levhasında, ana yoldaki araçlara geçiş hakkı tanınır.",
+"en": "At the inverted-triangle GIVE WAY sign, you yield to vehicles on the main road.",
+"ar": "عند لافتة أفسح الطريق المثلثة المقلوبة، تُعطى الأولوية لمركبات الطريق الرئيسي.",
+"fa": "در تابلوی مثلث وارونه «حق تقدم بدهید»، به خودروهای جاده اصلی راه می‌دهید.",
+"ru": "У знака «Уступите дорогу» в виде перевёрнутого треугольника пропустите транспорт на главной.",
+"fr": "Au panneau triangle inversé CÉDEZ LE PASSAGE, laissez passer les véhicules de la route principale.",
+"it": "Al segnale a triangolo rovesciato DARE PRECEDENZA, si lascia passare chi è sulla strada principale.",
+"de": "Am umgekehrten Dreieck VORFAHRT GEWÄHREN lässt man die Fahrzeuge auf der Hauptstraße vor."
+},
+{
+"tr": "Sınav sorusu: Mavi zemin üzerinde yuvarlak levhalar neyi bildirir? Doğru cevap: mecburiyeti.",
+"en": "Exam question: What do round signs on a blue background indicate? Correct answer: an obligation.",
+"ar": "سؤال الامتحان: ماذا تعني اللافتات الدائرية ذات الخلفية الزرقاء؟ الإجابة الصحيحة: الإلزام.",
+"fa": "سؤال امتحان: تابلوهای گرد با زمینه آبی چه چیزی را نشان می‌دهند؟ پاسخ درست: الزام.",
+"ru": "Вопрос экзамена: что означают круглые знаки на синем фоне? Правильный ответ: предписание.",
+"fr": "Question d'examen : que signifient les panneaux ronds sur fond bleu ? Bonne réponse : une obligation.",
+"it": "Domanda d'esame: cosa indicano i segnali rotondi su fondo blu? Risposta corretta: un obbligo.",
+"de": "Prüfungsfrage: Was zeigen runde Schilder mit blauem Grund an? Richtige Antwort: ein Gebot."
+}
+]
+},
+{
+"id": "motor",
+"baslik": {
+"tr": "Motor ve araç tekniği",
+"en": "Engine and vehicle technology",
+"ar": "المحرك وتقنيات المركبة",
+"fa": "موتور و فنی خودرو",
+"ru": "Двигатель и устройство автомобиля",
+"fr": "Moteur et mécanique du véhicule",
+"it": "Motore e tecnica del veicolo",
+"de": "Motor und Fahrzeugtechnik"
+},
+"satir": [
+{
+"tr": "Bugünkü konumuz motor ve araç tekniği.",
+"en": "Today's topic is the engine and vehicle technology.",
+"ar": "موضوعنا اليوم المحرك وتقنيات المركبة.",
+"fa": "موضوع امروز موتور و فنی خودرو است.",
+"ru": "Тема урока — двигатель и устройство автомобиля.",
+"fr": "Aujourd'hui : le moteur et la mécanique du véhicule.",
+"it": "Il tema di oggi è il motore e la tecnica del veicolo.",
+"de": "Unser Thema heute: Motor und Fahrzeugtechnik."
+},
+{
+"tr": "Yağ basıncı ikaz lambası yanarsa, motoru hemen durdurun ve yağ seviyesini kontrol edin.",
+"en": "If the oil pressure warning light comes on, stop the engine immediately and check the oil level.",
+"ar": "إذا أضاء مصباح تحذير ضغط الزيت، أوقف المحرك فورًا وافحص مستوى الزيت.",
+"fa": "اگر چراغ هشدار فشار روغن روشن شد، موتور را فوراً خاموش کنید و سطح روغن را بررسی کنید.",
+"ru": "Если загорелась лампа давления масла, немедленно заглушите двигатель и проверьте уровень масла.",
+"fr": "Si le témoin de pression d'huile s'allume, arrêtez immédiatement le moteur et vérifiez le niveau d'huile.",
+"it": "Se si accende la spia della pressione dell'olio, spegnete subito il motore e controllate il livello.",
+"de": "Leuchtet die Öldruckleuchte, den Motor sofort abstellen und den Ölstand prüfen."
+},
+{
+"tr": "Motor soğutma suyu kapağı, motor sıcakken kesinlikle açılmamalıdır.",
+"en": "Never open the coolant cap while the engine is hot.",
+"ar": "لا تفتح غطاء سائل التبريد أبدًا والمحرك ساخن.",
+"fa": "هرگز درِ مخزن آب رادیاتور را وقتی موتور داغ است باز نکنید.",
+"ru": "Никогда не открывайте крышку системы охлаждения на горячем двигателе.",
+"fr": "N’ouvrez jamais le bouchon du liquide de refroidissement moteur chaud.",
+"it": "Non aprite mai il tappo del liquido di raffreddamento a motore caldo.",
+"de": "Den Kühlmitteldeckel niemals bei heißem Motor öffnen."
+},
+{
+"tr": "Lastik hava basıncı, lastikler soğukken ve ayda en az bir kez kontrol edilmelidir.",
+"en": "Check tyre pressure when the tyres are cold, at least once a month.",
+"ar": "افحص ضغط الإطارات وهي باردة، مرة واحدة على الأقل كل شهر.",
+"fa": "فشار باد لاستیک‌ها را وقتی سردند و دست‌کم ماهی یک بار بررسی کنید.",
+"ru": "Давление в шинах проверяйте на холодных шинах, не реже раза в месяц.",
+"fr": "Contrôlez la pression des pneus à froid, au moins une fois par mois.",
+"it": "Controllate la pressione degli pneumatici a freddo, almeno una volta al mese.",
+"de": "Den Reifendruck bei kalten Reifen mindestens einmal im Monat prüfen."
+},
+{
+"tr": "Fren hidroliğinin azalması, fren sisteminde kaçak olduğunu gösterebilir.",
+"en": "A drop in brake fluid may indicate a leak in the brake system.",
+"ar": "انخفاض سائل الفرامل قد يدل على تسرّب في نظام الفرامل.",
+"fa": "کم شدن روغن ترمز می‌تواند نشانه نشتی در سیستم ترمز باشد.",
+"ru": "Снижение уровня тормозной жидкости может указывать на утечку в системе.",
+"fr": "Une baisse du liquide de frein peut signaler une fuite du circuit de freinage.",
+"it": "Un calo del liquido dei freni può indicare una perdita nell’impianto frenante.",
+"de": "Sinkender Bremsflüssigkeitsstand kann auf ein Leck im Bremssystem hinweisen."
+},
+{
+"tr": "Sınav sorusu: Motor çalışırken yağ basıncı ikaz lambası yanarsa ne yapılmalıdır? Doğru cevap: motor hemen durdurulmalıdır.",
+"en": "Exam question: What should you do if the oil pressure light comes on while driving? Correct answer: stop the engine immediately.",
+"ar": "سؤال الامتحان: ماذا تفعل إذا أضاء مصباح ضغط الزيت أثناء القيادة؟ الإجابة الصحيحة: أوقف المحرك فورًا.",
+"fa": "سؤال امتحان: اگر هنگام کار موتور چراغ فشار روغن روشن شود چه باید کرد؟ پاسخ درست: موتور را فوراً خاموش کنید.",
+"ru": "Вопрос экзамена: что делать, если при работе двигателя загорелась лампа давления масла? Правильный ответ: немедленно заглушить двигатель.",
+"fr": "Question d'examen : que faire si le témoin de pression d'huile s'allume ? Bonne réponse : arrêter immédiatement le moteur.",
+"it": "Domanda d'esame: cosa fare se si accende la spia della pressione dell'olio? Risposta corretta: spegnere subito il motore.",
+"de": "Prüfungsfrage: Was tun, wenn die Öldruckleuchte während der Fahrt leuchtet? Richtige Antwort: den Motor sofort abstellen."
+}
+]
+},
+{
+"id": "adab",
+"baslik": {
+"tr": "Trafik adabı ve sürücü davranışları",
+"en": "Traffic etiquette and driver behaviour",
+"ar": "آداب المرور وسلوك السائق",
+"fa": "آداب رانندگی و رفتار راننده",
+"ru": "Культура вождения и поведение водителя",
+"fr": "Savoir-vivre au volant",
+"it": "Educazione stradale e comportamento",
+"de": "Verkehrsknigge und Fahrerverhalten"
+},
+"satir": [
+{
+"tr": "Bugün trafik adabını konuşuyoruz.",
+"en": "Today we talk about traffic etiquette.",
+"ar": "نتحدث اليوم عن آداب المرور.",
+"fa": "امروز درباره آداب رانندگی صحبت می‌کنیم.",
+"ru": "Сегодня говорим о культуре вождения.",
+"fr": "Aujourd'hui, parlons du savoir-vivre au volant.",
+"it": "Oggi parliamo di educazione stradale.",
+"de": "Heute sprechen wir über den Verkehrsknigge."
+},
+{
+"tr": "Saygılı sürücü, yayalara ve diğer sürücülere karşı sabırlı ve hoşgörülüdür.",
+"en": "A respectful driver is patient and tolerant towards pedestrians and other drivers.",
+"ar": "السائق المحترم صبور ومتسامح مع المشاة والسائقين الآخرين.",
+"fa": "راننده محترم با عابران و رانندگان دیگر صبور و باگذشت است.",
+"ru": "Уважительный водитель терпелив и снисходителен к пешеходам и другим водителям.",
+"fr": "Un conducteur respectueux est patient et tolérant envers les piétons et les autres conducteurs.",
+"it": "Un conducente rispettoso è paziente e tollerante con pedoni e altri automobilisti.",
+"de": "Ein rücksichtsvoller Fahrer ist geduldig und tolerant gegenüber Fußgängern und anderen Fahrern."
+},
+{
+"tr": "Gereksiz yere korna çalmak ve selektör yapmak trafik adabına aykırıdır.",
+"en": "Honking or flashing your headlights without need goes against traffic etiquette.",
+"ar": "استخدام المنبه أو إشارات الضوء دون داعٍ يخالف آداب المرور.",
+"fa": "بوق زدن و چراغ دادن بی‌مورد خلاف آداب رانندگی است.",
+"ru": "Без нужды сигналить и моргать фарами — против культуры вождения.",
+"fr": "Klaxonner ou faire des appels de phares sans raison est contraire au savoir-vivre.",
+"it": "Suonare il clacson o lampeggiare senza motivo è contrario all’educazione stradale.",
+"de": "Unnötiges Hupen und Lichthupe widersprechen dem Verkehrsknigge."
+},
+{
+"tr": "Öfkelendiğinizde aracı güvenli bir yerde durdurun ve sakinleşmeden yola devam etmeyin.",
+"en": "When you get angry, stop in a safe place and do not continue until you have calmed down.",
+"ar": "عندما تغضب، توقف في مكان آمن ولا تتابع حتى تهدأ.",
+"fa": "وقتی عصبانی شدید، در جای امن توقف کنید و تا آرام نشده‌اید ادامه ندهید.",
+"ru": "Если вы разозлились, остановитесь в безопасном месте и не продолжайте, пока не успокоитесь.",
+"fr": "Si vous vous énervez, arrêtez-vous en lieu sûr et ne repartez pas avant d’être calme.",
+"it": "Se vi arrabbiate, fermatevi in un luogo sicuro e ripartite solo quando siete calmi.",
+"de": "Wenn Sie wütend werden, an sicherer Stelle anhalten und erst ruhig weiterfahren."
+},
+{
+"tr": "Yorgunken ve uykusuzken araç kullanmak, alkollü araç kullanmak kadar tehlikelidir.",
+"en": "Driving tired or sleepy is as dangerous as driving under the influence of alcohol.",
+"ar": "القيادة مع التعب أو النعاس خطيرة كالقيادة تحت تأثير الكحول.",
+"fa": "رانندگی در حال خستگی و خواب‌آلودگی به اندازه رانندگی در حالت مستی خطرناک است.",
+"ru": "Вождение в усталости и сонливости так же опасно, как вождение в нетрезвом виде.",
+"fr": "Conduire fatigué ou somnolent est aussi dangereux que conduire sous l’emprise de l’alcool.",
+"it": "Guidare stanchi o assonnati è pericoloso quanto guidare sotto l’effetto dell’alcol.",
+"de": "Müde oder schläfrig zu fahren ist so gefährlich wie Fahren unter Alkohol."
+},
+{
+"tr": "Sınav sorusu: Trafikte öfkelenen bir sürücü ne yapmalıdır? Doğru cevap: güvenli bir yerde durup sakinleşmelidir.",
+"en": "Exam question: What should a driver who gets angry in traffic do? Correct answer: stop in a safe place and calm down.",
+"ar": "سؤال الامتحان: ماذا يفعل السائق إذا غضب في الطريق؟ الإجابة الصحيحة: يتوقف في مكان آمن ويهدأ.",
+"fa": "سؤال امتحان: راننده‌ای که در ترافیک عصبانی شده چه باید بکند؟ پاسخ درست: در جای امن توقف کند و آرام شود.",
+"ru": "Вопрос экзамена: что делать водителю, если он разозлился? Правильный ответ: остановиться в безопасном месте и успокоиться.",
+"fr": "Question d'examen : que doit faire un conducteur qui s'énerve ? Bonne réponse : s'arrêter en lieu sûr et se calmer.",
+"it": "Domanda d'esame: cosa deve fare un conducente arrabbiato? Risposta corretta: fermarsi in un luogo sicuro e calmarsi.",
+"de": "Prüfungsfrage: Was soll ein wütender Fahrer tun? Richtige Antwort: an sicherer Stelle anhalten und sich beruhigen."
+}
+]
+},
+{
+"id": "sollama",
+"baslik": {
+"tr": "Güvenli sollama",
+"en": "Safe overtaking",
+"ar": "التجاوز الآمن",
+"fa": "سبقت ایمن",
+"ru": "Безопасный обгон",
+"fr": "Dépasser en sécurité",
+"it": "Il sorpasso sicuro",
+"de": "Sicheres Überholen"
+},
+"satir": [
+{
+"tr": "Bugünkü dersimiz güvenli sollama.",
+"en": "Today's lesson is safe overtaking.",
+"ar": "درس اليوم: التجاوز الآمن.",
+"fa": "درس امروز سبقت ایمن است.",
+"ru": "Тема урока — безопасный обгон.",
+"fr": "Leçon du jour : dépasser en sécurité.",
+"it": "La lezione di oggi è il sorpasso sicuro.",
+"de": "Die heutige Lektion: sicheres Überholen."
+},
+{
+"tr": "Sollama daima soldan yapılır; önce aynalar kontrol edilir, sonra sinyal verilir.",
+"en": "Always overtake on the left: first check your mirrors, then signal.",
+"ar": "يكون التجاوز دائمًا من اليسار: افحص المرايا أولًا ثم أعطِ الإشارة.",
+"fa": "سبقت همیشه از چپ انجام می‌شود: اول آینه‌ها را نگاه کنید، بعد راهنما بزنید.",
+"ru": "Обгон всегда слева: сначала зеркала, затем сигнал поворота.",
+"fr": "On dépasse toujours par la gauche : rétroviseurs d’abord, puis clignotant.",
+"it": "Si sorpassa sempre a sinistra: prima gli specchietti, poi la freccia.",
+"de": "Überholt wird immer links: zuerst in die Spiegel schauen, dann blinken."
+},
+{
+"tr": "Kavşaklarda, yaya geçitlerinde, tepe üstlerinde ve virajlarda sollama yasaktır.",
+"en": "Overtaking is forbidden at intersections, pedestrian crossings, hilltops and bends.",
+"ar": "يُمنع التجاوز في التقاطعات وممرات المشاة وقمم المرتفعات والمنعطفات.",
+"fa": "سبقت در تقاطع‌ها، گذرگاه عابر، سربالایی‌ها و پیچ‌ها ممنوع است.",
+"ru": "Обгон запрещён на перекрёстках, пешеходных переходах, на вершинах подъёмов и в поворотах.",
+"fr": "Le dépassement est interdit aux intersections, passages piétons, sommets de côte et virages.",
+"it": "È vietato sorpassare agli incroci, sulle strisce pedonali, sui dossi e in curva.",
+"de": "An Kreuzungen, Fußgängerüberwegen, Kuppen und in Kurven ist Überholen verboten."
+},
+{
+"tr": "Sollanan sürücü hızını artıramaz, sağa yaklaşarak kolaylık göstermelidir.",
+"en": "The driver being overtaken must not speed up and should keep to the right.",
+"ar": "لا يجوز للسائق الذي يُتجاوَز أن يزيد سرعته، وعليه الاقتراب من اليمين.",
+"fa": "راننده‌ای که از او سبقت گرفته می‌شود نباید سرعتش را زیاد کند و باید به راست نزدیک شود.",
+"ru": "Обгоняемый водитель не должен ускоряться и должен прижаться вправо.",
+"fr": "Le conducteur dépassé ne doit pas accélérer et doit serrer à droite.",
+"it": "Chi viene sorpassato non deve accelerare e deve tenersi a destra.",
+"de": "Wer überholt wird, darf nicht beschleunigen und soll sich rechts halten."
+},
+{
+"tr": "Sollama bitince sağ sinyal verilir ve sollanan araç aynada görülünce sağ şeride dönülür.",
+"en": "After overtaking, signal right and return to the right lane once you see the overtaken car in your mirror.",
+"ar": "بعد التجاوز أعطِ إشارة اليمين وعُد إلى المسار الأيمن عندما ترى المركبة في المرآة.",
+"fa": "پس از سبقت راهنمای راست بزنید و وقتی خودرو را در آینه دیدید به خط راست برگردید.",
+"ru": "После обгона включите правый поворот и вернитесь вправо, когда увидите обгоняемого в зеркале.",
+"fr": "Après le dépassement, clignotez à droite et rabattez-vous quand vous voyez le véhicule dans le rétroviseur.",
+"it": "Dopo il sorpasso mettete la freccia a destra e rientrate quando vedete il veicolo nello specchietto.",
+"de": "Nach dem Überholen rechts blinken und einscheren, sobald das überholte Auto im Spiegel zu sehen ist."
+},
+{
+"tr": "Sınav sorusu: Sollanan aracın sürücüsü ne yapmalıdır? Doğru cevap: hızını artırmamalı ve sağa yaklaşmalıdır.",
+"en": "Exam question: What should the driver being overtaken do? Correct answer: not speed up and keep to the right.",
+"ar": "سؤال الامتحان: ماذا يفعل السائق الذي يتم تجاوزه؟ الإجابة الصحيحة: لا يزيد سرعته ويقترب من اليمين.",
+"fa": "سؤال امتحان: راننده‌ای که از او سبقت گرفته می‌شود چه باید بکند؟ پاسخ درست: سرعتش را زیاد نکند و به راست نزدیک شود.",
+"ru": "Вопрос экзамена: что должен делать обгоняемый водитель? Правильный ответ: не ускоряться и держаться правее.",
+"fr": "Question d'examen : que doit faire le conducteur dépassé ? Bonne réponse : ne pas accélérer et serrer à droite.",
+"it": "Domanda d'esame: cosa deve fare chi viene sorpassato? Risposta corretta: non accelerare e tenersi a destra.",
+"de": "Prüfungsfrage: Was muss der Überholte tun? Richtige Antwort: nicht beschleunigen und sich rechts halten."
+}
+]
+},
+{
+"id": "isik",
+"baslik": {
+"tr": "Işık kullanımı ve dörtlü flaşör",
+"en": "Using lights and hazard lights",
+"ar": "استخدام الأضواء وأضواء التحذير",
+"fa": "استفاده از چراغ‌ها و فلاشر",
+"ru": "Световые приборы и аварийка",
+"fr": "Les feux et les feux de détresse",
+"it": "Uso delle luci e delle quattro frecce",
+"de": "Licht und Warnblinker richtig nutzen"
+},
+"satir": [
+{
+"tr": "Bugün araç ışıklarının doğru kullanımını öğreniyoruz.",
+"en": "Today we learn how to use the vehicle lights correctly.",
+"ar": "نتعلم اليوم الاستخدام الصحيح لأضواء المركبة.",
+"fa": "امروز استفاده درست از چراغ‌های خودرو را یاد می‌گیریم.",
+"ru": "Сегодня учимся правильно пользоваться световыми приборами.",
+"fr": "Aujourd'hui, nous apprenons à bien utiliser les feux du véhicule.",
+"it": "Oggi impariamo a usare correttamente le luci del veicolo.",
+"de": "Heute lernen wir, die Fahrzeugbeleuchtung richtig einzusetzen."
+},
+{
+"tr": "Karşıdan araç geldiğinde uzağı gösteren far yerine yakını gösteren far kullanılır.",
+"en": "When a vehicle approaches from the opposite direction, switch from high beam to low beam.",
+"ar": "عند اقتراب مركبة من الاتجاه المقابل، استخدم الضوء القريب بدل البعيد.",
+"fa": "وقتی خودرویی از روبه‌رو می‌آید، به‌جای نور بالا از نور پایین استفاده کنید.",
+"ru": "При встречном транспорте переключите дальний свет на ближний.",
+"fr": "Quand un véhicule arrive en face, passez des feux de route aux feux de croisement.",
+"it": "Quando arriva un veicolo in senso opposto, passate dagli abbaglianti agli anabbaglianti.",
+"de": "Bei Gegenverkehr vom Fernlicht auf Abblendlicht umschalten."
+},
+{
+"tr": "Sisli havada sis farları ve yakını gösteren farlar yakılır.",
+"en": "In fog, use your fog lights together with low beams.",
+"ar": "في الضباب تُشغَّل أضواء الضباب مع الضوء القريب.",
+"fa": "در هوای مه‌آلود، چراغ مه‌شکن و نور پایین را روشن کنید.",
+"ru": "В туман включайте противотуманные фары и ближний свет.",
+"fr": "Par temps de brouillard, allumez les antibrouillards avec les feux de croisement.",
+"it": "Con la nebbia accendete i fendinebbia insieme agli anabbaglianti.",
+"de": "Bei Nebel Nebelscheinwerfer zusammen mit dem Abblendlicht einschalten."
+},
+{
+"tr": "Dörtlü flaşör, yalnızca arıza, kaza ve tehlike anında yakılmalıdır.",
+"en": "Hazard lights should only be used in case of breakdown, accident or danger.",
+"ar": "تُستخدم أضواء التحذير الرباعية فقط عند العطل أو الحادث أو الخطر.",
+"fa": "فلاشر (چهار راهنما) فقط هنگام خرابی، تصادف یا خطر روشن می‌شود.",
+"ru": "Аварийную сигнализацию включают только при поломке, аварии или опасности.",
+"fr": "Les feux de détresse ne s’utilisent qu’en cas de panne, d’accident ou de danger.",
+"it": "Le quattro frecce vanno usate solo in caso di guasto, incidente o pericolo.",
+"de": "Den Warnblinker nur bei Panne, Unfall oder Gefahr einschalten."
+},
+{
+"tr": "Araç arızalandığında dörtlü flaşörü yakın ve reflektörü aracın en az 30 metre gerisine koyun.",
+"en": "If your vehicle breaks down, turn on the hazard lights and place the warning triangle at least 30 metres behind it.",
+"ar": "عند تعطل المركبة شغّل أضواء التحذير وضع المثلث العاكس على بعد 30 مترًا على الأقل خلفها.",
+"fa": "اگر خودرو خراب شد، فلاشر را روشن کنید و مثلث خطر را دست‌کم ۳۰ متر پشت خودرو بگذارید.",
+"ru": "При поломке включите аварийку и выставьте знак аварийной остановки минимум в 30 метрах позади.",
+"fr": "En cas de panne, allumez les feux de détresse et placez le triangle au moins 30 mètres derrière le véhicule.",
+"it": "In caso di guasto accendete le quattro frecce e posizionate il triangolo almeno 30 metri dietro il veicolo.",
+"de": "Bei einer Panne Warnblinker an und das Warndreieck mindestens 30 Meter hinter dem Fahrzeug aufstellen."
+},
+{
+"tr": "Sınav sorusu: Arızalanan aracın reflektörü en az kaç metre geriye konulur? Doğru cevap: 30 metre.",
+"en": "Exam question: At least how far behind a broken-down vehicle is the warning triangle placed? Correct answer: 30 metres.",
+"ar": "سؤال الامتحان: على أي مسافة على الأقل يوضع المثلث العاكس خلف المركبة المعطلة؟ الإجابة الصحيحة: 30 مترًا.",
+"fa": "سؤال امتحان: مثلث خطر دست‌کم چند متر پشت خودروی خراب گذاشته می‌شود؟ پاسخ درست: ۳۰ متر.",
+"ru": "Вопрос экзамена: на каком минимальном расстоянии выставляют знак аварийной остановки? Правильный ответ: 30 метров.",
+"fr": "Question d'examen : à quelle distance minimale place-t-on le triangle ? Bonne réponse : 30 mètres.",
+"it": "Domanda d'esame: a quale distanza minima si posiziona il triangolo? Risposta corretta: 30 metri.",
+"de": "Prüfungsfrage: Wie weit hinter dem Pannenfahrzeug steht das Warndreieck mindestens? Richtige Antwort: 30 Meter."
+}
+]
+},
+{
+"id": "yaya",
+"baslik": {
+"tr": "Yayalar, okul geçitleri ve geçiş hakkı",
+"en": "Pedestrians, school crossings and right of way",
+"ar": "المشاة وممرات المدارس وحق المرور",
+"fa": "عابران، گذرگاه مدرسه و حق تقدم",
+"ru": "Пешеходы, школьные переходы и приоритет",
+"fr": "Piétons, passages école et priorité",
+"it": "Pedoni, attraversamenti scolastici e precedenza",
+"de": "Fußgänger, Schulwege und Vorrang"
+},
+"satir": [
+{
+"tr": "Bugün yayalarla ilgili kuralları işliyoruz.",
+"en": "Today we cover the rules about pedestrians.",
+"ar": "نتناول اليوم القواعد المتعلقة بالمشاة.",
+"fa": "امروز قوانین مربوط به عابران پیاده را بررسی می‌کنیم.",
+"ru": "Сегодня разбираем правила, связанные с пешеходами.",
+"fr": "Aujourd'hui, nous voyons les règles concernant les piétons.",
+"it": "Oggi vediamo le regole che riguardano i pedoni.",
+"de": "Heute geht es um die Regeln rund um Fußgänger."
+},
+{
+"tr": "Işıksız yaya geçitlerinde geçiş hakkı her zaman yayalarındır.",
+"en": "At pedestrian crossings without lights, pedestrians always have the right of way.",
+"ar": "في ممرات المشاة غير المزودة بإشارات، تكون الأولوية دائمًا للمشاة.",
+"fa": "در گذرگاه‌های عابر بدون چراغ، حق تقدم همیشه با عابر پیاده است.",
+"ru": "На нерегулируемых пешеходных переходах пешеходы всегда имеют преимущество.",
+"fr": "Aux passages piétons sans feux, les piétons sont toujours prioritaires.",
+"it": "Sulle strisce pedonali senza semaforo, i pedoni hanno sempre la precedenza.",
+"de": "An Fußgängerüberwegen ohne Ampel haben Fußgänger immer Vorrang."
+},
+{
+"tr": "Okul geçidinde görevli varsa, görevlinin işaretine mutlaka uyulmalıdır.",
+"en": "If there is a crossing guard at a school crossing, you must follow their signals.",
+"ar": "إذا وُجد مراقب عند ممر المدرسة، يجب الالتزام بإشاراته.",
+"fa": "اگر در گذرگاه مدرسه مأمور باشد، باید از علامت او پیروی کنید.",
+"ru": "Если на школьном переходе есть дежурный, его сигналы обязательны.",
+"fr": "S'il y a un agent au passage école, il faut obéir à ses signaux.",
+"it": "Se all'attraversamento scolastico c'è un addetto, bisogna seguire i suoi segnali.",
+"de": "Steht an einem Schulweg ein Lotse, sind seine Zeichen zu befolgen."
+},
+{
+"tr": "Okul bölgelerinde hız düşürülmeli ve çocukların ani hareketlerine karşı dikkatli olunmalıdır.",
+"en": "In school zones, slow down and watch out for children making sudden movements.",
+"ar": "في مناطق المدارس خفّف السرعة وانتبه لحركات الأطفال المفاجئة.",
+"fa": "در مناطق مدرسه سرعت را کم کنید و مراقب حرکات ناگهانی کودکان باشید.",
+"ru": "В школьных зонах снижайте скорость и будьте готовы к внезапным действиям детей.",
+"fr": "Dans les zones scolaires, ralentissez et méfiez-vous des mouvements brusques des enfants.",
+"it": "Nelle zone scolastiche rallentate e fate attenzione ai movimenti improvvisi dei bambini.",
+"de": "In Schulzonen langsamer fahren und mit plötzlichen Bewegungen von Kindern rechnen."
+},
+{
+"tr": "Beyaz bastonlu veya rehber köpekli yayalara her durumda yol verilmelidir.",
+"en": "Always give way to pedestrians with a white cane or a guide dog.",
+"ar": "أفسح الطريق دائمًا للمشاة الذين يحملون عصا بيضاء أو يرافقهم كلب مرشد.",
+"fa": "به عابرانی که عصای سفید یا سگ راهنما دارند در هر حالت راه بدهید.",
+"ru": "Всегда уступайте дорогу пешеходам с белой тростью или собакой-поводырём.",
+"fr": "Cédez toujours le passage aux piétons avec une canne blanche ou un chien guide.",
+"it": "Date sempre la precedenza ai pedoni con bastone bianco o cane guida.",
+"de": "Fußgängern mit weißem Stock oder Blindenhund immer Vorrang gewähren."
+},
+{
+"tr": "Sınav sorusu: Işıksız yaya geçidinde geçiş hakkı kimindir? Doğru cevap: yayalarındır.",
+"en": "Exam question: Who has the right of way at a pedestrian crossing without lights? Correct answer: pedestrians.",
+"ar": "سؤال الامتحان: لمن الأولوية في ممر المشاة غير المزود بإشارات؟ الإجابة الصحيحة: للمشاة.",
+"fa": "سؤال امتحان: در گذرگاه عابر بدون چراغ حق تقدم با کیست؟ پاسخ درست: با عابر پیاده.",
+"ru": "Вопрос экзамена: у кого преимущество на нерегулируемом пешеходном переходе? Правильный ответ: у пешеходов.",
+"fr": "Question d'examen : qui est prioritaire à un passage piéton sans feux ? Bonne réponse : les piétons.",
+"it": "Domanda d'esame: chi ha la precedenza sulle strisce senza semaforo? Risposta corretta: i pedoni.",
+"de": "Prüfungsfrage: Wer hat am Fußgängerüberweg ohne Ampel Vorrang? Richtige Antwort: die Fußgänger."
+}
+]
+},
+{
+"id": "park",
+"baslik": {
+"tr": "Duraklama ve park kuralları",
+"en": "Stopping and parking rules",
+"ar": "قواعد التوقف والوقوف",
+"fa": "قوانین توقف و پارک",
+"ru": "Правила остановки и стоянки",
+"fr": "Règles d'arrêt et de stationnement",
+"it": "Regole di fermata e sosta",
+"de": "Regeln zum Halten und Parken"
+},
+"satir": [
+{
+"tr": "Bugünkü konumuz duraklama ve park kuralları.",
+"en": "Today's topic is stopping and parking rules.",
+"ar": "موضوعنا اليوم قواعد التوقف والوقوف.",
+"fa": "موضوع امروز قوانین توقف و پارک است.",
+"ru": "Тема урока — правила остановки и стоянки.",
+"fr": "Aujourd'hui : les règles d'arrêt et de stationnement.",
+"it": "Il tema di oggi sono le regole di fermata e sosta.",
+"de": "Unser Thema heute: Halten und Parken."
+},
+{
+"tr": "Yaya geçitlerinde, kavşaklarda ve bunlara 5 metre mesafede duraklamak ve park etmek yasaktır.",
+"en": "Stopping and parking are forbidden on pedestrian crossings, at intersections and within 5 metres of them.",
+"ar": "يُمنع التوقف والوقوف على ممرات المشاة وفي التقاطعات وعلى بعد 5 أمتار منها.",
+"fa": "توقف و پارک روی گذرگاه عابر، در تقاطع و تا ۵ متری آن‌ها ممنوع است.",
+"ru": "Остановка и стоянка запрещены на пешеходных переходах, перекрёстках и ближе 5 метров к ним.",
+"fr": "L'arrêt et le stationnement sont interdits sur les passages piétons, aux intersections et à moins de 5 mètres.",
+"it": "Fermata e sosta sono vietate sulle strisce, agli incroci e a meno di 5 metri da essi.",
+"de": "Halten und Parken ist auf Überwegen, an Kreuzungen und bis 5 Meter davor verboten."
+},
+{
+"tr": "Rampalarda park ederken el freni çekilir ve tekerlekler kaldırıma doğru çevrilir.",
+"en": "When parking on a slope, apply the handbrake and turn the wheels towards the kerb.",
+"ar": "عند الوقوف على منحدر، اسحب فرامل اليد ووجّه العجلات نحو الرصيف.",
+"fa": "هنگام پارک در سراشیبی، ترمز دستی را بکشید و چرخ‌ها را به سمت جدول بچرخانید.",
+"ru": "При стоянке на уклоне затяните ручник и поверните колёса к бордюру.",
+"fr": "En stationnant en pente, serrez le frein à main et tournez les roues vers le trottoir.",
+"it": "Parcheggiando in pendenza, tirate il freno a mano e girate le ruote verso il marciapiede.",
+"de": "Beim Parken am Hang die Handbremse anziehen und die Räder zum Bordstein drehen."
+},
+{
+"tr": "Otobüs duraklarına 15 metre mesafe içinde park edilemez.",
+"en": "You may not park within 15 metres of a bus stop.",
+"ar": "لا يجوز الوقوف على بعد أقل من 15 مترًا من موقف الحافلات.",
+"fa": "پارک کردن تا ۱۵ متری ایستگاه اتوبوس ممنوع است.",
+"ru": "Нельзя ставить машину ближе 15 метров к автобусной остановке.",
+"fr": "Il est interdit de stationner à moins de 15 mètres d'un arrêt de bus.",
+"it": "Non si può sostare a meno di 15 metri da una fermata dell’autobus.",
+"de": "Innerhalb von 15 Metern vor einer Bushaltestelle darf nicht geparkt werden."
+},
+{
+"tr": "Park halindeki araçtan inerken, kapı açılmadan önce arkadan gelen trafik kontrol edilmelidir.",
+"en": "Before opening the door of a parked car, check the traffic coming from behind.",
+"ar": "قبل فتح باب المركبة المتوقفة، افحص حركة المرور القادمة من الخلف.",
+"fa": "پیش از باز کردن در خودروی پارک‌شده، ترافیک پشت سر را بررسی کنید.",
+"ru": "Прежде чем открыть дверь припаркованной машины, проверьте движение сзади.",
+"fr": "Avant d'ouvrir la portière d'un véhicule garé, vérifiez la circulation arrière.",
+"it": "Prima di aprire la portiera di un’auto parcheggiata, controllate il traffico alle spalle.",
+"de": "Vor dem Öffnen der Tür eines geparkten Autos den rückwärtigen Verkehr prüfen."
+},
+{
+"tr": "Sınav sorusu: Otobüs durağına kaç metre mesafede park etmek yasaktır? Doğru cevap: 15 metre.",
+"en": "Exam question: Within how many metres of a bus stop is parking forbidden? Correct answer: 15 metres.",
+"ar": "سؤال الامتحان: على بعد كم مترًا من موقف الحافلات يُمنع الوقوف؟ الإجابة الصحيحة: 15 مترًا.",
+"fa": "سؤال امتحان: پارک تا چند متری ایستگاه اتوبوس ممنوع است؟ پاسخ درست: ۱۵ متر.",
+"ru": "Вопрос экзамена: ближе какого расстояния к автобусной остановке запрещена стоянка? Правильный ответ: пятнадцать метров.",
+"fr": "Question d'examen : à moins de combien de mètres d'un arrêt de bus le stationnement est-il interdit ? Bonne réponse : 15 mètres.",
+"it": "Domanda d'esame: a meno di quanti metri dalla fermata è vietata la sosta? Risposta corretta: 15 metri.",
+"de": "Prüfungsfrage: Innerhalb wie vieler Meter vor einer Bushaltestelle ist Parken verboten? Richtige Antwort: 15 Meter."
+}
+]
+}
+]
