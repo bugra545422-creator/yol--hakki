@@ -1,0 +1,12 @@
+{
+  "kanca": ["SINAVDA HOCAYI", "DELİRTMEK"],
+  "ogrenci_ad": "ZEYNEP",
+  "satirlar": [
+    {"k": "h", "t": "Evet kızım, sinyal ver, sağa dön."},
+    {"k": "o", "t": "Tamam hocam! Dörtlüyü açtım, her yöne gidebilirim artık!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Sıfır. Seneye gel.", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, Ehliyet Bende'de hep yüz alıyordum!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de 100 al,", "sınavı ilk seferde geç"]
+}
