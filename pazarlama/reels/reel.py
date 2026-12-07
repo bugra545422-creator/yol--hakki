@@ -210,9 +210,19 @@ def uret(spec, cikti):
         j = int((tt - p['t0']) * sr); seg = p['a'][max(0, j - 700):j + 700]
         return float(min(1, np.sqrt(np.mean(seg ** 2)) * 9)) if len(seg) else 0
     # arka plan videosu
-    vid = spec.get('video') or os.path.join(KOK, 'surus1.mp4')
+    # "video": arkaplan/<ad>.mp4 gibi KOK'e göre yol ya da tam yol; konuya uygun sahneyi seç (bkz. bolumler.md)
+    vid = spec.get('video') or 'surus1.mp4'
+    if not os.path.isabs(vid): vid = os.path.join(KOK, vid)
     VH = 800
-    src = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', vid, '-t', str(toplam), '-vf', f'fps=30,scale={W}:{W},crop={W}:{VH}:0:0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    try:
+        vw, vh = map(int, subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', vid]).decode().strip().split(','))
+    except Exception:
+        vw = vh = 1
+    if abs(vw / vh - 1) < 0.05:  # kare kaynak (surus1.mp4): eski davranış, üstten kırp
+        vfil = f'fps=30,scale={W}:{W},crop={W}:{VH}:0:0'
+    else:  # geniş kaynak (uygulama 3D sahnesi): alanı doldur, ortadan kırp
+        vfil = f'fps=30,scale={W}:{VH}:force_original_aspect_ratio=increase,crop={W}:{VH}'
+    src = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', vid, '-t', str(toplam), '-vf', vfil, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{TMP}/mix.wav',
                             '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', cikti], stdin=subprocess.PIPE)
     ikon = Image.open(os.path.join(KOK, 'ikon.png')).convert('RGBA').resize((300, 300))
