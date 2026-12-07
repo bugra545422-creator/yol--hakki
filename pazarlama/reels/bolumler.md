@@ -27,3 +27,22 @@ Uygun klip yoksa yenisini kaydet (yaklaşık 5 dk sürer), tabloya ekle ve commi
 `node arkaplan_kaydet.js "<pist sekmesi metni>" 10 arkaplan/<ad>.mp4 <Serbest|Dış|Üstten|Sürücü> <oto|moto|kamyon|otobus|tir> 0.5`
 Pist sekmeleri (oto): Araç kontrolü, Kalkış, Rampada kalkış, Paralel park, Cep park, U dönüşü, 25 m geri gitme, Dur ve sağa dön. Motosiklet sekmesinde slalom/sekiz/düz çizgi vb. de var.
 Hiçbir sahne uymuyorsa (ör. e-sınav, sonuç bekleme) en yakın olanı seç ya da surus1.mp4 kullan, ama konuyla çelişen bir sahne seçme.
+
+## ⭐ GÜNCEL STANDART (kullanıcı onayladı: "aynen bu şekilde devam, bozma") — bunu izle
+Örnek bölüm: `sablon_ornek.json` + arka plan `arkaplan/paralel_park_v2.mp4` (kullanıcının beğendiği sürüm).
+
+1) DİYALOG KAPANIŞI (zorunlu): Öğrenci uygulamada yapıp gerçekte yapamıyormuş gibi GÖSTERİLMEZ.
+   - Sondan bir önceki satır, öğrenci: "Ama hocam, geçen derste bunu çok iyi yapmıştım!" (benzeri; "duygu":{"h":"kizgin"})
+   - Son satır, HOCA: "Yapamıyorsan Ehliyet Bende'yi indir, her gün <konuya uygun: pistte / e-sınavda / derste> çalış!" ("fx":"ding")
+   - Kalıp: kanca → saçmalık → "..." şok → hocanın sert cevabı (cok_kizgin) → öğrenci bahanesi → hoca: Ehliyet Bende'yi indir.
+
+2) ARKA PLAN: Özel 3D sahne (sahneler/sahne.html), oyundan kayıt değil. Daha detaylı ve ilgi çekici:
+   binalar/dükkanlar, park etmiş gerçekçi araçlar (MODEL.kupe/midibus), yayalar, çizgi roman balonları (balon/balonGoster), hareketli kamera.
+   - ARAÇ GERÇEK ARAÇ GİBİ HAREKET ETMELİ: `surusPlani` (bisiklet modeli) kullan — sadece ileri/geri + direksiyon; anahtar karelerle kaydırma YOK.
+   - ASLA BAŞKA ARACIN/NESNENİN İÇİNDEN GEÇMEMELİ: tüm araçlar, bordür, otobüs `engeller` listesinde; temas olursa araç durur ("TAK!").
+   - Sahne olayları diyalogla eş zamanlı (şok anı ≈ 10-11 sn, sert cevap ≈ 11-15, bahane ≈ 15-19, kapanış ≈ 19-25; son kart ≈ 25+).
+   - Özne kadrajın üst %65'inde dursun (alt kısım altyazı).
+   - Doğrulama: `UST=1 node sahneler/sahne_kaydet.js <sahne> --kare 2,5,8,10.5,13,16,19,22 <klasor>` (kuşbakışı) → içinden geçme yok mu bak;
+     normal kamerayla da birkaç kare al. Sonra: `node sahneler/sahne_kaydet.js <sahne> arkaplan/<sahne>.mp4 30 24` (~7 dk; uzun sürerse nohup ile arka planda çalıştır, bitmesini bekle).
+   - Hazır özel sahneler: paralel_park (arkaplan/paralel_park_v2.mp4). Yeni konu → sahne.html'e SAHNELER.<ad> ekle (paralel_park'ı örnek al).
+   - Eski oyun kayıtları (arkaplan/rampa.mp4 vb.) sadece yedek; özel sahne yazılamazsa kullan.

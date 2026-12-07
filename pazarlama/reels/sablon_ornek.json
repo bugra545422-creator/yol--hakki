@@ -1,0 +1,14 @@
+{
+  "kanca": ["PARALEL PARK", "FELAKETİ"],
+  "ogrenci_ad": "ZEYNEP",
+  "video": "arkaplan/paralel_park_v2.mp4",
+  "satirlar": [
+    {"k": "h", "t": "Kızım iki aracın arasına paralel park yapacaksın. Yavaşça geri."},
+    {"k": "o", "t": "Hocam on dördüncü manevradayım, araba hâlâ yolun ortasında!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Arkadaki otobüs yolcuları indirip yürüyerek gitti. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, geçen derste bunu çok iyi yapmıştım!", "duygu": {"h": "kizgin"}},
+    {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün pistte çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de tek hamlede park et,", "sınavı ilk seferde geç"]
+}
