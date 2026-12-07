@@ -1,0 +1,12 @@
+{
+  "kanca": ["YOKUŞTA KALKIŞ", "KÂBUSU"],
+  "ogrenci_ad": "ZEYNEP",
+  "satirlar": [
+    {"k": "h", "t": "Yokuştayız kızım. El frenini yavaşça indir, gazı ver."},
+    {"k": "o", "t": "Hocam neden geri gidiyoruz? Araba da mı sınavdan korkuyor?", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Arkadaki kamyoncu bile korktu. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, Ehliyet Bende'de yokuş kalkışını hep tek seferde yapıyordum!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de yokuşta kayma,", "sınavı ilk seferde geç"]
+}
