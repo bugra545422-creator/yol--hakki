@@ -1,0 +1,37 @@
+name: Instagram Reel yayını
+# pazarlama/reels/yayin/ altına yeni <ad>.json + <ad>.mp4 push edilince Reel'i @ehliyetbendeapp'e paylaşır.
+# Bilgisayar gerekmez. Anahtarlar: Settings → Secrets → Actions → IG_TOKEN, IG_USER_ID
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'pazarlama/reels/yayin/*.json'
+      - 'pazarlama/reels/yayin/*.mp4'
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: instagram-reel
+  cancel-in-progress: false
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reel'i Instagram'a yayınla
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: python3 pazarlama/reels/yayin/ig_yayinla.py
+      - name: Sonucu kaydet
+        if: always()
+        run: |
+          git add pazarlama/reels/yayin/*.sonuc.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "Sonuç dosyası yok"; exit 0; fi
+          git config user.name "yol-hakki-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Instagram Reel yayın sonucu [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
