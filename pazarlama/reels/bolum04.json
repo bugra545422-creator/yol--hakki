@@ -1,0 +1,14 @@
+{
+  "kanca": ["YAYA GEÇİDİ", "KİLİTLENMESİ"],
+  "ogrenci_ad": "ZEYNEP",
+  "video": "arkaplan/yaya_gecidi.mp4",
+  "satirlar": [
+    {"k": "h", "t": "Kızım yaya geçidi var. Yavaşla, yayalara yol ver."},
+    {"k": "o", "t": "Veriyorum hocam! Yirmi dakikadır veriyorum, güvercine bile yol verdim!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Geçitte kimse kalmadı, arkada kırk araba korna çalıyor. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, geçen derste geçitte çok iyi duruyordum!", "duygu": {"h": "kizgin"}},
+    {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün trafik güzergahında çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de yerinde dur, yerinde geç,", "sınavı ilk seferde geç"]
+}
