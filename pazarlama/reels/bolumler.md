@@ -7,8 +7,9 @@ Karakterler: HOCA (gözlüklü, bıyıklı, sinirli ama sevimli) ve ZEYNEP (öğ
 | 2 | 2026-12-07 | Yokuşta kalkış kâbusu — el freni inince araba geri kayıyor, kamyoncu korkuyor | bolum02.json (paylaşılan sürüm surus1 arka planlı; JSON artık arkaplan/rampa.mp4) |
 | 3 | 2026-12-09 | Paralel park felaketi — 14. manevra, arkadaki araca TAK, otobüs yolcuları yürüyerek gitti (yeni standart: "Ehliyet Bende'yi indir" kapanışı) | bolum03.json · arkaplan/paralel_park_v2.mp4 (özel sahne) |
 | 4 | 2026-12-10 | Yaya geçidi kilitlenmesi — yayalara, nineye, güvercine yol veriyor; geçit boşken hâlâ bekliyor, kuyruk korna çalıyor | bolum04.json · arkaplan/yaya_gecidi.mp4 (özel sahne) |
+| 5 | 2026-12-10 (2. paylaşım) | 50'lik yolda 20 ile gitmek — kaldırımdaki bastonlu teyze yürüyerek sollıyor, arkada araba ve otobüs korna çalıyor | bolum05.json · arkaplan/hiz_siniri.mp4 (özel sahne) |
 
-Fikir havuzu (kullanınca listeye taşı): kavşakta yol hakkı, ayna ayarı 10 dk, e-sınav "hangisi trafik işareti", hız sınırı 50'de 20 ile gitmek, kemeri takmayı unutmak, motor stop, hocanın gizli fren pedalı, korna yerine silecek, gece sürüşü uzun far, kar yağışı zincir, sınav sonucu bekleme anı, annenin "geçtin mi" telefonu, otoparkta 3 araba kaplamak, dönel kavşakta tur atmak, şerit değiştirirken sinyali 2 km önce açmak.
+Fikir havuzu (kullanınca listeye taşı): kavşakta yol hakkı, ayna ayarı 10 dk, e-sınav "hangisi trafik işareti", kemeri takmayı unutmak, motor stop, hocanın gizli fren pedalı, korna yerine silecek, gece sürüşü uzun far, kar yağışı zincir, sınav sonucu bekleme anı, annenin "geçtin mi" telefonu, otoparkta 3 araba kaplamak, dönel kavşakta tur atmak, şerit değiştirirken sinyali 2 km önce açmak.
 
 ## Arka plan — KONUYLA UYUMLU OLMALI (kullanıcı isteği)
 Her bölümün JSON'una `"video": "arkaplan/<dosya>.mp4"` ekle. Arka plan, diyalogdaki konuyu göstermeli (yokuş konusu → rampa, park konusu → park sahnesi...).
@@ -46,5 +47,5 @@ Hiçbir sahne uymuyorsa (ör. e-sınav, sonuç bekleme) en yakın olanı seç ya
    - Özne kadrajın üst %65'inde dursun (alt kısım altyazı).
    - Doğrulama: `UST=1 node sahneler/sahne_kaydet.js <sahne> --kare 2,5,8,10.5,13,16,19,22 <klasor>` (kuşbakışı) → içinden geçme yok mu bak;
      normal kamerayla da birkaç kare al. Sonra: `node sahneler/sahne_kaydet.js <sahne> arkaplan/<sahne>.mp4 30 24` (~7 dk; uzun sürerse nohup ile arka planda çalıştır, bitmesini bekle).
-   - Hazır özel sahneler: paralel_park (arkaplan/paralel_park_v2.mp4), yaya_gecidi (arkaplan/yaya_gecidi.mp4; düz şeritte gerçekçi yavaşlama/kalkış örneği). Yeni konu → sahne.html'e SAHNELER.<ad> ekle (paralel_park'ı örnek al).
+   - Hazır özel sahneler: paralel_park (arkaplan/paralel_park_v2.mp4), yaya_gecidi (arkaplan/yaya_gecidi.mp4; düz şeritte gerçekçi yavaşlama/kalkış örneği), hiz_siniri (arkaplan/hiz_siniri.mp4; takip eden araçlar sabit mesafede, kaldırımda sollayan nine, 50 levhası). Yeni konu → sahne.html'e SAHNELER.<ad> ekle (paralel_park'ı örnek al).
    - Eski oyun kayıtları (arkaplan/rampa.mp4 vb.) sadece yedek; özel sahne yazılamazsa kullan.

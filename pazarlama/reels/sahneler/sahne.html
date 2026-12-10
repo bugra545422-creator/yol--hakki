@@ -340,6 +340,63 @@ SAHNELER.yaya_gecidi = () => {
   };
 };
 
+/* Hız sınırı 50, öğrenci 20 ile (aslında yürüme hızında) gidiyor: kaldırımdaki nine yürüyerek onu solluyor;
+   arkada araç ve otobüs aynı hızda sürünüyor, korna çalıyor. Öğrenci düz şeritte surusPlani ile gider (kayma yok),
+   arkadakiler sabit takip mesafesinde → kimse kimsenin içinden geçmez. ~30 sn. */
+SAHNELER.hiz_siniri = () => {
+  gokyuzu(); sokak({}); const LZ = -0.35, BORDUR = 3.0;
+  // 50 hız sınırı levhası (kaldırım kenarı)
+  const levha50 = (x) => { const dir = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 2.6, 8), mat(0x8A9099, 0.5, 0.6)); dir.position.set(x, 1.3, 3.45); dir.castShadow = true; S.add(dir);
+    const tx = dokuCiz(256, 256, (g, w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 124, 0, 7); g.fill(); g.fillStyle = '#D21F2D'; g.beginPath(); g.arc(w / 2, h / 2, 120, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(w / 2, h / 2, 92, 0, 7); g.fill();
+      g.fillStyle = '#111'; g.font = '900 110px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('50', w / 2, h / 2 + 6); });
+    const lv = new T.Mesh(new T.CircleGeometry(0.48, 32), new T.MeshStandardMaterial({ map: tx, roughness: 0.6 })); lv.position.set(x, 2.75, 3.38); lv.rotation.y = Math.PI; lv.castShadow = true; S.add(lv);
+    const ark = new T.Mesh(new T.CircleGeometry(0.48, 32), mat(0x9AA0A6)); ark.position.set(x, 2.75, 3.40); S.add(ark); };
+  levha50(-10.0); levha50(19.0);
+  const ogr = MODEL.kupe({ renk: 0xF5C518 }); S.add(ogr.grup);
+  const levL = new T.Mesh(new T.BoxGeometry(0.5, 0.42, 0.04), new T.MeshStandardMaterial({ map: dokuCiz(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D21F2D'; g.font = '900 100px Arial'; g.textAlign = 'center'; g.fillText('L', 64, 102); }) }));
+  levL.position.set(-0.3, 1.72, 0); levL.rotation.y = Math.PI / 2; ogr.grup.add(levL);
+  const k1 = MODEL.kupe({ renk: 0xC0392B }); S.add(k1.grup);
+  let bus = null; try { bus = MODEL.midibus({ renk: 0x1F7FD1 }); } catch (e) { bus = MODEL.kupe({ renk: 0x1F7FD1 }); } S.add(bus.grup);
+  const karsi = MODEL.kupe({ renk: 0xE9ECEF }), karsi2 = MODEL.kupe({ renk: 0x2F5D8A }); S.add(karsi.grup); S.add(karsi2.grup);
+  // öğrenci: sadece düz ileri, çok yavaş (1.4 m/s); engel: bordür
+  const surus = surusPlani({ x: -14.5, z: LZ, yon: 0 }, [[31, 1.4, 0]], () => [[[-200, BORDUR], [200, BORDUR], [200, BORDUR + 5], [-200, BORDUR + 5]]]);
+  // nine: kaldırımda (z=5.3, ağaç/lamba hizasının dışında) yürüyor, ~10.6 sn'de öğrenciyi solluyor
+  const nine = yaya(0x7D3C98, 0xDADADA, 0xE8C4A0); nine.scale.setScalar(0.92);
+  const baston = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 0.95, 6), mat(0x5B3A29)); baston.position.set(0.3, 0.48, 0.3); nine.add(baston);
+  const NX = t => -21.6 + 2.1 * t;
+  const seyirci = [yaya(0x34495E), yaya(0xD35400, 0x111111)];
+  const b20 = balon('20 km/sa', '#FFFFFF'), bPar = balon('PARDON!', '#FFD21F'), bSok = balon('?!', '#FFD21F'), bD1 = balon('DÜÜÜT!', '#FF3B30', '#fff'), bD2 = balon('DÜÜÜT!', '#FF3B30', '#fff'), bHadi = balon('BAS GAZA!', '#FFD21F'), bBay = balon('GÜLE GÜLE!', '#FFFFFF');
+  // kamera: öğrenci aracına göre göreli [t, dx, ky, kz, bakDx, bakY, bakZ]
+  const KM = [
+    [0, 12, 8.5, -12, 1, -1.6, 0.8], [4.5, 7, 5.0, -9, -1, -0.8, 0.6], [8.8, 5, 4.2, -8, -2, -0.6, 0.8],
+    [10.2, 3.2, 2.4, -4.6, -1.2, 0.5, 2.2], [12.0, 3.4, 2.4, -4.6, -0.6, 0.5, 2.2],
+    [13.4, 2, 9.5, -12, -9, -1.6, 0], [16.0, -1, 9.0, -11, -10, -1.4, 0],
+    [18.0, 8, 6.0, -10, 0, -1.0, 0.8], [21.0, 13, 10, -12, 6, -2.4, 0.8], [25, 14, 14, -10, 7, -3.0, 0.5], [31, 15, 15, -9, 8, -3.0, 0.5]];
+  return (t) => {
+    const P = surus.poz(t); arabaKoy(ogr, P.x, P.z, P.yon); ogr.tekerDon(P.tek); ogr.direksiyon(0);
+    ogr.lamba('fren', Math.floor(t * 1.3) % 2 === 0, 4);   // frenle gaz arasında gidip geliyor
+    // takip eden araçlar: sabit mesafe (arkaya değmez)
+    arabaKoy(k1, P.x - 6.4, LZ, 0); if (k1.tekerDon) k1.tekerDon((P.x - 6.4) / 0.37); k1.lamba && k1.lamba('fren', true, 3);
+    const bx = P.x - 14.6; arabaKoy(bus, bx, LZ - 0.25, 0); if (bus.tekerDon) bus.tekerDon(bx / 0.4);
+    if (bus.lamba) { const d = t > 16 && Math.floor(t * 2.5) % 2 === 1; bus.lamba('sinyalSol', d, 5); bus.lamba('sinyalSag', d, 5); }
+    // karşı şerit normal hızda akıyor (50 böyle gidilir)
+    { const kx = 60 - ((t * 13) % 120); arabaKoy(karsi, kx, -3.6, Math.PI); karsi.tekerDon && karsi.tekerDon(-kx / 0.37);
+      const kx2 = 60 - ((t * 13 + 55) % 120); arabaKoy(karsi2, kx2, -3.6, Math.PI); karsi2.tekerDon && karsi2.tekerDon(-kx2 / 0.37); }
+    const nx = NX(t); nine.position.set(nx, 0.15, 5.3); nine.rotation.y = 0; nine.userData.adim(t * 6.5, 0.7);
+    seyirci[0].position.set(4.0, 0.15, 6.2); seyirci[0].rotation.y = -Math.PI / 2 - 0.2 + 0.12 * Math.sin(t * 2); seyirci[0].userData.adim(0, 0);
+    seyirci[1].position.set(5.0, 0.15, 6.6); seyirci[1].rotation.y = -Math.PI / 2 + 0.3; seyirci[1].userData.adim(t * 0.6, 0.15);
+    balonGoster(b20, t, [[4.6, 8.6], [16.4, 17.8]], [P.x, 3.0, P.z], 3.6);
+    balonGoster(bPar, t, [[9.8, 11.6]], [nx + 0.3, 2.6, 5.3], 2.4);
+    balonGoster(bSok, t, [[11.6, 12.9]], [P.x + 0.5, 2.4, P.z - 0.5], 1.6);
+    balonGoster(bD1, t, [[12.6, 13.6], [18.4, 19.4]], [P.x - 6.4, 2.9, LZ], 2.6);
+    balonGoster(bD2, t, [[14.0, 15.2], [20.0, 21.0]], [bx + 2.5, 3.6, LZ], 2.8);
+    balonGoster(bHadi, t, [[15.2, 16.4]], [P.x - 6.4, 2.9, LZ], 2.6);
+    balonGoster(bBay, t, [[20.6, 22.4]], [nx + 0.3, 2.6, 5.3], 2.6);
+    const [dx, ky, kz, hdx, hy, hz] = ak(KM, t); const sars = (t > 10.4 && t < 11.0) ? Math.sin(t * 90) * 0.12 * (11.0 - t) : 0;
+    KAM.position.set(P.x + dx + sars, ky, kz); KAM.lookAt(P.x + hdx, hy, hz);
+  };
+};
+
 /* ---------- başlat ---------- */
 const ad = new URLSearchParams(location.search).get('sahne') || 'paralel_park';
 const guncelle = SAHNELER[ad]();

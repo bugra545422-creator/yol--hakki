@@ -1,0 +1,14 @@
+{
+  "kanca": ["50'LİK YOLDA", "20 İLE GİTMEK"],
+  "ogrenci_ad": "ZEYNEP",
+  "video": "arkaplan/hiz_siniri.mp4",
+  "satirlar": [
+    {"k": "h", "t": "Kızım burası elli, şehir içindeyiz. Biraz gaza bas."},
+    {"k": "o", "t": "Basıyorum hocam! Yirmiyle gidiyoruz, rüzgâr saçımı bozuyor!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Kaldırımdaki teyze bastonuyla bizi solladı. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, geçen derste hızımı çok iyi ayarlamıştım!", "duygu": {"h": "kizgin"}},
+    {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün trafik güzergahında çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de hızını ayarla,", "sınavı ilk seferde geç"]
+}
