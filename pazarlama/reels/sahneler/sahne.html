@@ -7,13 +7,17 @@
 <script>
 /* Reel arka plan sahneleri. ?sahne=<ad>. window.ciz(t) t saniyedeki kareyi çizer (deterministik).
    Kare 1080x800 (reel.py üst bölümüyle aynı). Altyazı karenin ortası-altını kapatır → özne üst yarıda dursun. */
-const W = 1080, H = 800, T = THREE;
+const _Q = new URLSearchParams(location.search);
+const DIKEY = !!_Q.get('dikey');                       // dikey=1 → 1080x1920 tam ekran (araç içi kamera formatı)
+const W = 1080, H = DIKEY ? 1920 : 800, T = THREE;
+// konusma=[{k:'h'|'o', t0, t1}, ...] (sahne zamanı) → ağız animasyonu, kamera kesmeleri, olay zamanlaması
+let KONUSMA = null; try { KONUSMA = JSON.parse(_Q.get('konusma') || 'null'); } catch (e) {}
 if (T.ColorManagement) T.ColorManagement.legacyMode = false;  // hex renkler sRGB → doygun, doğru renkler
 const R = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 R.setPixelRatio(1); R.setSize(W, H); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
 R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 0.95;
 document.body.appendChild(R.domElement);
-const S = new T.Scene(); const KAM = new T.PerspectiveCamera(42, W / H, 0.1, 400);
+const S = new T.Scene(); const KAM = new T.PerspectiveCamera(42, W / H, 0.05, 400);
 try { S.environment = MODEL.ortam(R); } catch (e) {}
 
 /* ---------- yardımcılar ---------- */
@@ -124,6 +128,99 @@ function sokak(o = {}) {
   // karşı tarafta ağaç sırası
   for (let x = -L / 2; x < L / 2; x += 7) { const y = new T.Mesh(new T.IcosahedronGeometry(1.6, 1), mat(0x5DA34A, 0.9)); y.position.set(x, 2.2, yolZ1 - 6); y.castShadow = true; S.add(y); const tr = new T.Mesh(new T.CylinderGeometry(0.15, 0.2, 1.6, 8), mat(0x6B4A2E)); tr.position.set(x, 0.8, yolZ1 - 6); S.add(tr); }
 }
+
+/* ---------- Araç içi: kabin, oturan Zeynep (sürücü, sol) ve Hoca (sağ), gösterge paneli, pedallar ----------
+   Araç yerel ekseni: +X ileri, +Y yukarı, +Z sağ. Sürücü z=-0.38, hoca z=+0.38. */
+const ZD = -0.38, ZH = 0.38;
+function kabinEkle(A) {
+  const g = new T.Group(); A.grup.add(g);
+  const kk = (w, h, d, c, x, y, z, r = 0.85) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), typeof c === 'object' ? c : mat(c, r)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  kk(2.6, 0.04, 1.6, 0x26292E, -0.45, 0.30, 0);                       // taban
+  kk(2.3, 0.03, 1.5, 0xBDB7AC, -0.55, 1.33, 0, 0.95);                 // tavan döşemesi
+  for (const z of [-1, 1]) { kk(2.2, 0.62, 0.05, 0x3B3F46, -0.5, 0.64, z * 0.84); kk(1.6, 0.05, 0.12, 0x23262B, -0.35, 0.96, z * 0.80); }   // kapı panelleri + kolçak
+  kk(0.42, 0.22, 1.62, 0x1E2125, 0.46, 0.82, 0, 0.7);                 // gösterge paneli
+  kk(0.30, 0.05, 1.62, 0x2A2E33, 0.32, 0.95, 0, 0.6);
+  const gos = kk(0.04, 0.12, 0.34, 0x0B0D10, 0.30, 0.98, ZD, 0.4);     // gösterge (hız/devir)
+  gos.material = new T.MeshStandardMaterial({ map: dokuCiz(256, 96, (c, w, h) => { c.fillStyle = '#07090C'; c.fillRect(0, 0, w, h); c.strokeStyle = '#3BC7FF'; c.lineWidth = 5; for (const x of [70, 186]) { c.beginPath(); c.arc(x, 56, 34, Math.PI * 0.8, Math.PI * 2.2); c.stroke(); } c.fillStyle = '#fff'; c.font = '700 22px Arial'; c.textAlign = 'center'; c.fillText('km/s', 70, 62); c.fillText('rpm', 186, 62); }), emissive: 0xffffff, emissiveIntensity: 0.25 });
+  gos.material.emissiveMap = gos.material.map; gos.rotation.y = -Math.PI / 2;
+  // telefon tutucu: EHLİYET BENDE uygulaması açık
+  const tel = kk(0.02, 0.15, 0.08, 0x111111, 0.24, 1.02, 0.05, 0.3); tel.rotation.z = 0.15; g.userData.tel = tel;
+  { const img = new Image(); img.src = 'data:image/png;base64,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'; const tx = new T.Texture(img); img.onload = () => { tx.needsUpdate = true; }; tx.encoding = T.sRGBEncoding;
+    const ek = new T.Mesh(new T.PlaneGeometry(0.068, 0.068), new T.MeshBasicMaterial({ map: tx })); ek.position.set(-0.012, 0.01, 0); ek.rotation.y = -Math.PI / 2; tel.add(ek); }
+  // direksiyon (sürücü önünde, eğik)
+  const dir = new T.Group(); dir.position.set(0.05, 0.86, ZD); dir.rotation.z = 0.42; g.add(dir);
+  const sim = new T.Mesh(new T.TorusGeometry(0.18, 0.024, 12, 40), mat(0x15171A, 0.5)); sim.rotation.y = Math.PI / 2; dir.add(sim);
+  for (const a of [0, 2.2, -2.2]) { const kol = new T.Mesh(new T.BoxGeometry(0.02, 0.17, 0.03), mat(0x15171A, 0.5)); kol.position.set(0, Math.cos(a) * 0.085, Math.sin(a) * 0.085); kol.rotation.x = -a; dir.add(kol); }
+  const gob = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.05, 20), mat(0x23262B, 0.5)); gob.rotation.z = Math.PI / 2; dir.add(gob);
+  // koltuklar (+ arka koltuk sırtı)
+  for (const z of [ZD, ZH]) { kk(0.52, 0.14, 0.52, 0x2D3138, -0.48, 0.42, z); const sr = kk(0.12, 0.72, 0.52, 0x2D3138, -0.78, 0.82, z); sr.rotation.z = 0.18; const bk = kk(0.10, 0.2, 0.3, 0x2D3138, -0.90, 1.24, z); bk.rotation.z = 0.18; }
+  kk(0.2, 0.7, 1.5, 0x2D3138, -1.35, 0.70, 0);
+  // iç dikiz aynası + A direkleri
+  kk(0.03, 0.07, 0.24, 0x15171A, 0.12, 1.24, 0, 0.3);
+  for (const z of [-1, 1]) { const ad = kk(0.06, 0.62, 0.07, 0x2A2D32, 0.42, 1.12, z * 0.70); ad.rotation.z = 0.95; }
+  // pedallar: sürücü + HOCA (çift kumanda)
+  const pedal = (z) => { const pg = new T.Group(); pg.position.set(0.50, 0.42, z); g.add(pg); const kol = new T.Mesh(new T.BoxGeometry(0.03, 0.22, 0.03), mat(0x444A52, 0.4, 0.6)); kol.position.y = -0.1; pg.add(kol);
+    const tb = new T.Mesh(new T.BoxGeometry(0.03, 0.08, 0.11), mat(0x2B2E33, 0.6)); tb.position.y = -0.2; pg.add(tb); return pg; };
+  const pedalO = pedal(ZD + 0.05), pedalH = pedal(ZH + 0.02);
+  { const et = new T.Mesh(new T.PlaneGeometry(0.16, 0.06), new T.MeshBasicMaterial({ map: dokuCiz(256, 96, (c, w, h) => { c.fillStyle = '#D21F2D'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = '900 56px Arial'; c.textAlign = 'center'; c.fillText('FREN', w / 2, 68); }) }));
+    et.position.set(0.47, 0.50, ZH + 0.02); et.rotation.y = -Math.PI / 2; g.add(et); }
+  // oturan kişiler (MODEL.insan): kalça koltukta, ayaklar pedal hizasında
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const oturan = (z, r, eller) => { const e = { kalca: V(-0.46, 0.52, z), kalcaL: V(-0.44, 0.51, z - 0.10), kalcaR: V(-0.44, 0.51, z + 0.10),
+      omuzL: V(-0.60, 0.95, z - 0.19), omuzR: V(-0.60, 0.95, z + 0.19), boyun: V(-0.57, 1.04, z), bas: V(-0.53, 1.15, z),
+      dizL: V(-0.02, 0.60, z - 0.12), dizR: V(-0.02, 0.60, z + 0.12), ayakL: V(0.30, 0.30, z - 0.12), ayakR: V(0.36, 0.30, z + 0.06), ...eller };
+    const ins = MODEL.insan(e, r); g.add(ins); ins.traverse(o => { if (o.isMesh) o.castShadow = true; }); return ins; };
+  const zey = oturan(ZD, { ceket: 0xE8578B, pantolon: 0x2F3A56, ten: 0xF0C8A0, sac: 0x5A3A22 },
+    { dirsekL: V(-0.30, 0.78, ZD - 0.24), dirsekR: V(-0.30, 0.78, ZD + 0.24), elL: V(0.0, 0.90, ZD - 0.16), elR: V(0.0, 0.90, ZD + 0.16) });
+  const hoc = oturan(ZH, { ceket: 0x2F4A6E, pantolon: 0x30343A, ten: 0xE0B08A, sac: 0xBFC3C7 },
+    { dirsekL: V(-0.42, 0.72, ZH - 0.25), dirsekR: V(-0.42, 0.72, ZH + 0.25), elL: V(-0.14, 0.64, ZH - 0.12), elR: V(-0.14, 0.64, ZH + 0.12) });
+  const basZ = zey.userData.bas, basH = hoc.userData.bas;
+  // yüz ayrıntıları: ağız (animasyonlu), kaşlar; Zeynep uzun saç + toka; Hoca gözlük + bıyık + kravat
+  const agiz = (b, c) => { const m = new T.Mesh(new T.SphereGeometry(0.03, 16, 10), mat(c, 0.6)); m.scale.set(0.4, 0.25, 1); m.position.set(0.1, -0.058, 0); b.add(m); return m; };
+  const agZ = agiz(basZ, 0x8A2A35), agH = agiz(basH, 0x5A2025);
+  const kas = (b, c) => [-1, 1].map(zz => { const k = new T.Mesh(new T.BoxGeometry(0.008, 0.009, 0.034), mat(c)); k.position.set(0.102, 0.05, zz * 0.036); b.add(k); return k; });
+  const kasZ = kas(basZ, 0x3A2416), kasH = kas(basH, 0x7A7E82);
+  { const sac = new T.Mesh(new T.CapsuleGeometry(0.1, 0.2, 6, 16), mat(0x5A3A22, 0.85)); sac.scale.set(0.75, 1, 1.15); sac.position.set(-0.06, -0.11, 0); basZ.add(sac);
+    const pc = new T.Mesh(new T.SphereGeometry(0.11, 20, 12, 0, Math.PI * 2, 0, 1.0), mat(0x5A3A22, 0.85)); pc.scale.set(1.05, 1, 1.12); pc.position.set(0.02, 0.03, 0); pc.rotation.z = -0.5; basZ.add(pc);
+    const toka = new T.Mesh(new T.SphereGeometry(0.03, 12, 10), mat(0xFF3B6B, 0.5)); toka.position.set(0.0, 0.1, 0.08); basZ.add(toka);
+    for (const zz of [-1, 1]) { const y = new T.Mesh(new T.SphereGeometry(0.018, 10, 8), mat(0xF28C9A, 0.8)); y.scale.set(0.3, 0.7, 1); y.position.set(0.095, -0.025, zz * 0.06); basZ.add(y); } }
+  { const gm = mat(0x111111, 0.3, 0.5); for (const zz of [-1, 1]) { const c = new T.Mesh(new T.TorusGeometry(0.022, 0.004, 8, 24), gm); c.rotation.y = Math.PI / 2; c.position.set(0.108, 0.02, zz * 0.036); basH.add(c); }
+    const kp = new T.Mesh(new T.BoxGeometry(0.006, 0.006, 0.02), gm); kp.position.set(0.114, 0.022, 0); basH.add(kp);
+    const bi = new T.Mesh(new T.CapsuleGeometry(0.009, 0.05, 4, 10), mat(0x55585C, 0.9)); bi.rotation.x = Math.PI / 2; bi.position.set(0.106, -0.036, 0); basH.add(bi);
+    const krv = new T.Mesh(new T.BoxGeometry(0.01, 0.2, 0.045), mat(0xC0392B, 0.6)); krv.position.set(-0.47, 0.88, ZH); krv.rotation.z = 0.12; g.add(krv);
+    const gom = new T.Mesh(new T.BoxGeometry(0.01, 0.12, 0.1), mat(0xF2F2F2, 0.7)); gom.position.set(-0.485, 0.95, ZH); gom.rotation.z = 0.12; g.add(gom); }
+  // kabin oyma: aracın dolu gövdesi kabini kaplamasın (sadece iç çekimlerde, kesme kutusu araçla birlikte hareket eder)
+  const yerelD = [[new T.Vector3(-1, 0, 0), -1.25], [new T.Vector3(1, 0, 0), -0.55], [new T.Vector3(0, -1, 0), 0.33], [new T.Vector3(0, 0, 1), -0.79], [new T.Vector3(0, 0, -1), -0.79]];
+  const kesP = yerelD.map(() => new T.Plane());
+  const govdeMat = []; A.grup.traverse(o => { if (o.isMesh && !g.getObjectById(o.id) && o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const yeni = ms.map(m => { const c = m.clone(); c.clipIntersection = true; govdeMat.push(c); return c; }); o.material = Array.isArray(o.material) ? yeni : yeni[0]; } });
+  R.localClippingEnabled = true;
+  const oy = (ac) => { if (ac) { A.grup.updateMatrixWorld(true); const nm = new T.Matrix3().getNormalMatrix(A.grup.matrixWorld);
+      yerelD.forEach(([n, c], i) => { kesP[i].set(n.clone(), c).applyMatrix4(A.grup.matrixWorld, nm); }); }
+    for (const m of govdeMat) { const yeni = ac ? kesP : null; if ((m.clippingPlanes && m.clippingPlanes.length) !== (ac ? kesP.length : null)) { m.clippingPlanes = yeni; m.needsUpdate = true; } } };
+  // konuşma → ağız; duygu → kaş
+  const konusuyor = (k, t) => KONUSMA ? KONUSMA.some(q => q.k === k && !q.sessiz && t >= q.t0 && t < q.t1) : false;
+  return {
+    g, pedalH, pedalO, dir, basZ, basH, oy,
+    guncelle(t, o = {}) {
+      for (const [k, ag] of [['o', agZ], ['h', agH]]) { const ac = konusuyor(k, t) ? 0.35 + 0.65 * Math.abs(Math.sin(t * 17) * Math.sin(t * 7.3 + 1)) : 0.05; ag.scale.y = 0.10 + ac * 0.34; }
+      const kz = o.hocaKizgin || 0; kasH.forEach((k, i) => { k.rotation.x = (i ? -1 : 1) * 0.5 * kz; k.position.y = 0.05 - 0.008 * kz; });
+      const sok = o.sok || 0; kasZ.forEach(k => k.position.y = 0.05 + 0.012 * sok); kasH.forEach(k => k.position.y += 0.012 * sok);
+      basZ.rotation.y = o.zBak ?? 0; basH.rotation.y = o.hBak ?? 0;   // + → sola (karşıdakine) bakış
+      basZ.rotation.z = o.zEgim ?? 0; basH.rotation.z = o.hEgim ?? 0;
+      pedalH.rotation.z = -(o.hocaFren || 0) * 0.35; pedalO.rotation.z = -(o.ogrFren || 0) * 0.35;
+      this.dir.rotation.x = o.direksiyon || 0;
+    }
+  };
+}
+/* Araç-yerel kamera: konum ve bakış noktası araç ekseninde (x ileri, z sağ) */
+function aracKam(A, pos, bak, fov, sars = 0) {
+  const m = A.grup.matrixWorld; A.grup.updateMatrixWorld(true);
+  const p = new T.Vector3(...pos).applyMatrix4(m), b = new T.Vector3(...bak).applyMatrix4(m);
+  KAM.fov = fov; KAM.updateProjectionMatrix(); KAM.position.copy(p); KAM.position.y += sars; KAM.lookAt(b);
+}
+/* Kamera çekimleri: [[t0, ad], ...] → o andaki çekim adı */
+function cekim(liste, t) { let a = liste[0][1]; for (const [t0, ad] of liste) if (t >= t0) a = ad; return a; }
 
 /* ======================= SAHNELER ======================= */
 const SAHNELER = {};
@@ -518,6 +615,88 @@ SAHNELER.gizli_fren = () => {
     balonGoster(bOha, t, [[16.0, 17.6]], [7.5, 3.0, 5.4], 2.2);
     const [dx, ky, kz, hdx, hy, hz] = ak(KM, t); const sars = (t > 5.0 && t < 5.6) ? Math.sin(t * 90) * 0.1 * (5.6 - t) : (t > 10.4 && t < 11.0) ? Math.sin(t * 90) * 0.12 * (11.0 - t) : 0;
     KAM.position.set(P.x + dx + sars, ky, kz); KAM.lookAt(P.x + hdx, hy, hz);
+  };
+};
+
+
+/* GİZLİ FREN — ARAÇ İÇİ (dikey, gerçekçi): kırmızı ışıkta duran araca hızla yaklaşılıyor, hoca kendi pedalıyla
+   frene basıyor, araç yarım metre kala duruyor. Çekimler: sürücü gözü (POV), Zeynep yakın, Hoca yakın, ikisi, pedal, dış.
+   Olay ve kesme zamanları konuşma zamanlarından (KONUSMA) türetilir → diyalogla birebir eş zamanlı. */
+SAHNELER.gizli_fren_ic = () => {
+  gokyuzu(); sokak({}); const LZ = -0.35, BORDUR = 3.0;
+  const K = KONUSMA || [{ k: 'h', t0: 0.35, t1: 4.6 }, { k: 'o', t0: 4.8, t1: 9.6 }, { k: 'h', t0: 9.8, t1: 10.9, sessiz: true }, { k: 'h', t0: 11.1, t1: 15.4 }, { k: 'o', t0: 15.6, t1: 18.3 }, { k: 'h', t0: 18.5, t1: 22.6 }];
+  if (!KONUSMA) KONUSMA = K;
+  const Tb = K[0].t1 + 0.35, YESIL = K[4].t0, KALK = K[5].t0 + 0.6;
+  const ogr = MODEL.kupe({ renk: 0xF5C518 }); S.add(ogr.grup);
+  const levL = new T.Mesh(new T.BoxGeometry(0.5, 0.42, 0.04), new T.MeshStandardMaterial({ map: dokuCiz(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D21F2D'; g.font = '900 100px Arial'; g.textAlign = 'center'; g.fillText('L', 64, 102); }) }));
+  levL.position.set(-0.3, 1.72, 0); levL.rotation.y = Math.PI / 2; ogr.grup.add(levL);
+  const KB = kabinEkle(ogr);
+  const icIsik = new T.PointLight(0xFFF1DD, 0.9, 3.2); icIsik.position.set(0.1, 1.2, 0); ogr.grup.add(icIsik);
+  const pIsik = new T.PointLight(0xFFF1DD, 0.0, 1.4); pIsik.position.set(0.2, 0.6, ZH); ogr.grup.add(pIsik);
+  const on = MODEL.kupe({ renk: 0x2F5D8A }); S.add(on.grup);
+  const karsi = MODEL.kupe({ renk: 0xE9ECEF }), karsi2 = MODEL.kupe({ renk: 0xC0392B }); S.add(karsi.grup); S.add(karsi2.grup);
+  // trafik ışığı + dur çizgisi + yaya geçidi
+  const beyaz = new T.MeshBasicMaterial({ color: 0xF4F4F0 });
+  { const s = new T.Mesh(new T.PlaneGeometry(0.35, 2.4), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(11.4, 0.025, LZ); S.add(s); }
+  for (let z = -5.2; z < 2.9; z += 0.9) { const s = new T.Mesh(new T.PlaneGeometry(2.6, 0.5), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(13.4, 0.025, z); S.add(s); }
+  const isiklar = [];
+  for (const [x, z, ry] of [[11.9, 3.4, 0], [14.9, -5.9, Math.PI]]) {
+    const dir = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 3.4, 8), mat(0x2E3338, 0.5, 0.6)); dir.position.set(x, 1.7, z); dir.castShadow = true; S.add(dir);
+    kutu(0.35, 1.05, 0.35, 0x1B1F23, x, 3.2, z);
+    isiklar.push(['#FF2A2A', '#FFC21A', '#2BE35A'].map((c, i) => { const m = new T.MeshStandardMaterial({ color: 0x333333, emissive: new T.Color(c), emissiveIntensity: 0 }); const sp = new T.Mesh(new T.SphereGeometry(0.12, 16, 12), m); sp.position.set(x + (ry ? 0.18 : -0.18), 4.07 - i * 0.32, z); S.add(sp); return m; }));
+  }
+  const kalk = (t, t0, a = 1.6, vmax = 7) => { const u = Math.max(0, t - t0), tv = vmax / a; return u < tv ? 0.5 * a * u * u : 0.5 * a * tv * tv + vmax * (u - tv); };
+  // önce frenleme mesafesini hesapla, öndeki aracı tam yarım metre öteye koy
+  const STOP = 4.0, V0 = 8.0;
+  const deneme = surusPlani({ x: 0, z: LZ, yon: 0 }, [[Tb, V0, 0, { bas: false }]], () => []);
+  const mesafe = deneme.poz(Tb).x, X0 = STOP - mesafe, ONX0 = STOP + OTO.onUc + 0.5 - OTO.arkaUc;
+  const ONX = t => ONX0 + kalk(t, YESIL + 0.7);
+  const engeller = (t) => [koseler(ONX(t), LZ, 0), [[-200, BORDUR], [200, BORDUR], [200, BORDUR + 5], [-200, BORDUR + 5]]];
+  const surus = surusPlani({ x: X0, z: LZ, yon: 0 }, [[Tb, V0, 0, { bas: false }], [Math.max(0.1, KALK - Tb), 0, 0], [20, 2.6, 0]], engeller);
+  console.log('temas anları', JSON.stringify(surus.tak.slice(0, 3)), 'boşluk', (ONX(Tb + 1) + OTO.arkaUc - surus.poz(Tb + 1).x - OTO.onUc).toFixed(2));
+  const seyirci = [yaya(0x34495E), yaya(0xD35400, 0x111111)];
+  const yerel = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(ogr.grup.matrixWorld);
+  const bCirt = balon('CIIIIRT!', '#FF3B30', '#fff'), bYarim = balon('YARIM METRE!', '#FFFFFF'), bSok = balon('?!', '#FFD21F'), bHoca = balon('HOCA FRENİ!', '#FFD21F'), bKirmizi = balon('KIRMIZI!', '#FF3B30', '#fff'), bYesil = balon('YEŞİL!', '#2BE35A', '#111');
+  const C = [[0, 'pov'], [1.4, 'hoca'], [Math.max(1.5, Tb - 1.5), 'pov'], [Tb + 0.9, 'zeynep'], [K[2].t0, 'ikisi'], [K[3].t0, 'hoca'], [K[3].t0 + 1.5, 'pedal'], [K[3].t0 + 3.3, 'hoca'], [K[4].t0, 'zeynep'], [K[5].t0, 'ikisi'], [K[5].t0 + 1.8, 'pov'], [K[5].t1 - 0.3, 'dis']];
+  window.CEKIMLER = C;
+  return (t) => {
+    const P = surus.poz(t); arabaKoy(ogr, P.x, P.z, P.yon); ogr.tekerDon(P.tek); ogr.direksiyon(0);
+    const fk = t - (Tb - 0.5); const dalis = (fk > 0 && fk < 1.6) ? Math.sin(Math.min(1, fk / 0.5) * Math.PI / 2) * Math.max(0, 1 - Math.max(0, fk - 0.5) / 1.1) : 0;
+    ogr.grup.rotation.z = -0.045 * dalis; ogr.grup.updateMatrixWorld(true);
+    ogr.lamba('fren', t > Tb - 0.6 && t < KALK + 0.2, 5);
+    const sok = (t >= K[2].t0 && t < K[3].t0 + 0.4) ? 1 : 0;
+    const hocaFren = (t > Tb - 0.65 && t < KALK) ? 1 : 0;
+    const sp = (a, b) => t >= a && t < b;
+    KB.guncelle(t, {
+      hocaFren, sok, hocaKizgin: sp(K[3].t0, K[5].t1) ? 1 : 0,
+      hBak: sp(0.35, K[0].t1) ? 0.55 : sp(K[2].t0, K[4].t1) ? 0.6 : sp(K[5].t0, 99) ? 0.25 : 0.1 * Math.sin(t * 0.7),
+      zBak: sp(K[1].t0 + 0.8, K[1].t1) ? -0.55 : sp(K[4].t0, K[4].t1) ? -0.6 : sp(K[2].t0, K[3].t1) ? -0.4 : 0,
+      zEgim: sp(K[1].t0 + 0.8, K[1].t1) ? 0.12 : 0, hEgim: sp(K[3].t0, K[3].t1) ? -0.08 : 0,
+      direksiyon: 0.05 * Math.sin(t * 1.3) });
+    pIsik.intensity = cekim(C, t) === 'pedal' ? 1.4 : 0;
+    const ox = ONX(t); arabaKoy(on, ox, LZ, 0); on.tekerDon && on.tekerDon(ox / 0.37); on.lamba && on.lamba('fren', t < YESIL + 0.8, 4);
+    { const x1 = 17.6 - kalk(t, YESIL + 0.6); arabaKoy(karsi, x1, -3.6, Math.PI); karsi.tekerDon && karsi.tekerDon(-x1 / 0.37);
+      const x2 = 23.4 - kalk(t, YESIL + 1.4); arabaKoy(karsi2, x2, -3.6, Math.PI); karsi2.tekerDon && karsi2.tekerDon(-x2 / 0.37); }
+    const kirmizi = t < YESIL - 0.6, sari = t >= YESIL - 0.6 && t < YESIL;
+    for (const L of isiklar) { L[0].emissiveIntensity = kirmizi ? 2.4 : 0; L[1].emissiveIntensity = sari ? 2.4 : 0; L[2].emissiveIntensity = (!kirmizi && !sari) ? 2.4 : 0; }
+    seyirci[0].position.set(7.0, 0.15, 5.2); seyirci[0].rotation.y = -Math.PI / 2 - 0.3 + 0.1 * Math.sin(t * 2); seyirci[0].userData.adim(0, 0);
+    seyirci[1].position.set(8.1, 0.15, 5.7); seyirci[1].rotation.y = -Math.PI / 2 + 0.3; seyirci[1].userData.adim(t * 0.6, 0.15);
+    const ad = cekim(C, t);
+    const bp = (v) => [v.x, v.y, v.z];
+    balonGoster(bKirmizi, t, [[0.6, 2.6]], [11.9, 4.9, 3.0], 2.2);
+    balonGoster(bCirt, t, ad === 'pov' ? [[Tb - 0.45, Tb + 0.9]] : [], bp(yerel(2.6, 1.25, ZD + 0.1)), 0.9);
+    balonGoster(bYarim, t, ad === 'zeynep' ? [[Tb + 1.2, K[1].t1]] : [], bp(yerel(-0.35, 1.30, ZD - 0.1)), 0.34);
+    balonGoster(bSok, t, ad === 'ikisi' ? [[K[2].t0, K[2].t1 + 0.2]] : [], bp(yerel(-0.45, 1.32, 0)), 0.22);
+    balonGoster(bHoca, t, ad === 'pedal' ? [[K[3].t0 + 1.6, K[3].t0 + 3.3]] : [], bp(yerel(0.38, 0.62, ZH + 0.02)), 0.26);
+    balonGoster(bYesil, t, ad === 'pov' || ad === 'dis' ? [[YESIL, YESIL + 1.6], [K[5].t0 + 1.8, K[5].t0 + 3.2]] : [], [14.9, 5.0, -5.6], 2.4);
+    const sars = (t > Tb - 0.4 && t < Tb + 0.25) ? Math.sin(t * 95) * 0.025 : (t > K[2].t0 && t < K[2].t0 + 0.45) ? Math.sin(t * 90) * 0.012 : 0;
+    KB.oy(ad !== 'dis'); KB.g.userData.tel.visible = ad !== 'ikisi';
+    if (ad === 'pov') aracKam(ogr, [-0.40, 1.15, ZD], [8, 0.45, ZD + 0.15], 66, sars);
+    else if (ad === 'zeynep') aracKam(ogr, [0.40, 1.16, ZD + 0.22], [-0.53, 0.98, ZD - 0.02], 58, sars);
+    else if (ad === 'hoca') aracKam(ogr, [0.40, 1.16, ZH - 0.22], [-0.53, 0.98, ZH + 0.02], 58, sars);
+    else if (ad === 'ikisi') aracKam(ogr, [0.52, 1.22, 0], [-0.6, 0.92, 0], 96, sars);
+    else if (ad === 'pedal') aracKam(ogr, [0.02, 0.78, ZH - 0.18], [0.50, 0.30, ZH + 0.03], 60, sars);
+    else { const u = t - (K[5].t1 - 0.3); KAM.fov = 50; KAM.updateProjectionMatrix(); KAM.position.set(P.x - 7 - u * 0.5, 3.2 + u * 0.4, -5.5); KAM.lookAt(P.x + 2, 0.8, P.z); }
   };
 };
 

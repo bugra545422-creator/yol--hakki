@@ -8,11 +8,12 @@ const { execFileSync } = require('child_process');
   const ad = process.argv[2];
   const onizleme = process.argv[3] === '--kare';
   const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1080, height: 800 } });
+  const p = await b.newPage({ viewport: { width: 1080, height: process.env.DIKEY ? 1920 : 800 } });
   p.on('pageerror', e => console.log('ERR', e.message.slice(0, 200)));
   p.on('console', m => { if (m.type() === 'error' || /temas/.test(m.text())) console.log('CON', m.text().slice(0, 200)); });
-  await p.goto('file://' + path.resolve(__dirname, 'sahne.html') + '?sahne=' + encodeURIComponent(ad) + (process.env.UST ? '&ust=1' : '') + (process.env.USTX ? '&ustx=' + process.env.USTX : ''));
+  await p.goto('file://' + path.resolve(__dirname, 'sahne.html') + '?sahne=' + encodeURIComponent(ad) + (process.env.UST ? '&ust=1' : '') + (process.env.USTX ? '&ustx=' + process.env.USTX : '') + (process.env.DIKEY ? '&dikey=1' : '') + (process.env.KONUSMA ? '&konusma=' + encodeURIComponent(fs.readFileSync(process.env.KONUSMA, 'utf8')) : ''));
   await p.waitForFunction(() => window.HAZIR === true, null, { timeout: 60000 });
+  await p.waitForTimeout(800);   // dokular (ikon vb.) yüklensin
   const yaz = async (t, f) => { const d = await p.evaluate(t => window.kare(t), t); fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')); };
   if (onizleme) {
     const zamanlar = process.argv[4].split(',').map(Number), dir = process.argv[5]; fs.mkdirSync(dir, { recursive: true });

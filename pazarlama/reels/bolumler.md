@@ -33,7 +33,15 @@ Uygun klip yoksa yenisini kaydet (yaklaşık 5 dk sürer), tabloya ekle ve commi
 Pist sekmeleri (oto): Araç kontrolü, Kalkış, Rampada kalkış, Paralel park, Cep park, U dönüşü, 25 m geri gitme, Dur ve sağa dön. Motosiklet sekmesinde slalom/sekiz/düz çizgi vb. de var.
 Hiçbir sahne uymuyorsa (ör. e-sınav, sonuç bekleme) en yakın olanı seç ya da surus1.mp4 kullan, ama konuyla çelişen bir sahne seçme.
 
-## ⭐ GÜNCEL STANDART (kullanıcı onayladı: "aynen bu şekilde devam, bozma") — bunu izle
+## ⭐⭐ YENİ FORMAT (2026-12-11, kullanıcı isteği: "aşağıda gözükmesin Zeynep ve Hoca, daha gerçekçi bakış açısı, araç içi kamerası") — BUNU İZLE
+Örnek: `bolum07_ic.json` + sahne `SAHNELER.gizli_fren_ic` (sahne.html). Alttaki çizgi karakter paneli YOK; tüm ekran (1080x1920) 3D sahne.
+- JSON: `"video"` yerine `"sahne": "<ad>_ic"` yaz → reel.py önce TTS yapar, konuşma zamanlarını sahneye verir ve sahneyi DİKEY render eder (~12 dk; `nohup` ile arka planda çalıştır, bitmesini bekle). Aynı metinle tekrar birleştirmek için `SAHNE_ATLA=1`.
+- Soğuk açılış zorunlu: `"acilis": {"video_t": {"satir": 0, "uc": "t1", "ofset": -0.65}, "sure": 1.8, "yazi": ["İKİ KELİME", "MERAK SORUSU?"]}` → ilk 1.8 sn en komik an + dev soru + "SONA KADAR İZLE!".
+- Sahne: öğrenci aracına `kabinEkle(ogr)` (Zeynep sürücü, Hoca yanında; gösterge paneli, telefonda Ehliyet Bende, çift pedal; ağız konuşmayla oynar). Kamera `aracKam` ile araç içinden: `pov` (sürücü gözü), `zeynep`, `hoca` (yakın), `ikisi`, gerekiyorsa detay (`pedal`) ve sonda kısa `dis` çekimi. Kesmeleri ve olayları `KONUSMA` (K[i].t0/t1) zamanlarına bağla: konuşan kişi kadrajda olsun, olay (fren, çarpma vb.) ilgili cümleyle eş zamanlı olsun. `KB.oy(ad !== 'dis')` iç çekimlerde gövdeyi oyar.
+- Araç hareket ve çarpışma kuralları aynen geçerli (surusPlani, engeller, içinden geçme yok). Kontrol: `DIKEY=1 node sahne_kaydet.js <ad> --kare ... /tmp/ic` ile karelere bak.
+- Diyalog kapanışı ve CTA kuralları aşağıdaki standarttaki gibi.
+
+## ⭐ GÜNCEL STANDART (diyalog kuralları geçerli; görsel format için yukarıdaki YENİ FORMAT'ı kullan) (kullanıcı onayladı: "aynen bu şekilde devam, bozma") — bunu izle
 Örnek bölüm: `sablon_ornek.json` + arka plan `arkaplan/paralel_park_v2.mp4` (kullanıcının beğendiği sürüm).
 
 1) DİYALOG KAPANIŞI (zorunlu): Öğrenci uygulamada yapıp gerçekte yapamıyormuş gibi GÖSTERİLMEZ.
@@ -49,5 +57,5 @@ Hiçbir sahne uymuyorsa (ör. e-sınav, sonuç bekleme) en yakın olanı seç ya
    - Özne kadrajın üst %65'inde dursun (alt kısım altyazı).
    - Doğrulama: `UST=1 node sahneler/sahne_kaydet.js <sahne> --kare 2,5,8,10.5,13,16,19,22 <klasor>` (kuşbakışı) → içinden geçme yok mu bak;
      normal kamerayla da birkaç kare al. Sonra: `node sahneler/sahne_kaydet.js <sahne> arkaplan/<sahne>.mp4 30 24` (~7 dk; uzun sürerse nohup ile arka planda çalıştır, bitmesini bekle).
-   - Hazır özel sahneler: paralel_park (arkaplan/paralel_park_v2.mp4), yaya_gecidi (arkaplan/yaya_gecidi.mp4; düz şeritte gerçekçi yavaşlama/kalkış örneği), hiz_siniri (arkaplan/hiz_siniri.mp4; takip eden araçlar sabit mesafede, kaldırımda sollayan nine, 50 levhası), sinyal (arkaplan/sinyal.mp4; akıcı surusPlani parçaları {bas:false,son:false} ile şerit değiştirip kaldırıma park, yanıp sönen sol sinyal göstergesi; kuşbakışı için USTX=<x> ile kamera kaydırılabilir), gizli_fren (arkaplan/gizli_fren.mp4; trafik ışığı + yaya geçidi, iki yön de kırmızıda bekliyor, sert fren + burun dalışı, öndeki araç engel). Yeni konu → sahne.html'e SAHNELER.<ad> ekle (paralel_park'ı örnek al).
+   - Hazır özel sahneler: gizli_fren_ic (YENİ FORMAT, araç içi; diğerleri eski yatay format — yeni bölümde `_ic` sürümünü yaz), paralel_park (arkaplan/paralel_park_v2.mp4), yaya_gecidi (arkaplan/yaya_gecidi.mp4; düz şeritte gerçekçi yavaşlama/kalkış örneği), hiz_siniri (arkaplan/hiz_siniri.mp4; takip eden araçlar sabit mesafede, kaldırımda sollayan nine, 50 levhası), sinyal (arkaplan/sinyal.mp4; akıcı surusPlani parçaları {bas:false,son:false} ile şerit değiştirip kaldırıma park, yanıp sönen sol sinyal göstergesi; kuşbakışı için USTX=<x> ile kamera kaydırılabilir), gizli_fren (arkaplan/gizli_fren.mp4; trafik ışığı + yaya geçidi, iki yön de kırmızıda bekliyor, sert fren + burun dalışı, öndeki araç engel). Yeni konu → sahne.html'e SAHNELER.<ad> ekle (paralel_park'ı örnek al).
    - Eski oyun kayıtları (arkaplan/rampa.mp4 vb.) sadece yedek; özel sahne yazılamazsa kullan.

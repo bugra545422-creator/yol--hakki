@@ -215,28 +215,42 @@ def uret(spec, cikti):
         return float(min(1, np.sqrt(np.mean(seg ** 2)) * 9)) if len(seg) else 0
     # arka plan videosu
     # "video": arkaplan/<ad>.mp4 gibi KOK'e göre yol ya da tam yol; konuya uygun sahneyi seç (bkz. bolumler.md)
+    DIK = bool(spec.get('dikey') or spec.get('sahne'))
+    if spec.get('sahne'):  # özel 3D sahneyi konuşma zamanlarıyla birlikte (ağız, kesmeler, olaylar eş zamanlı) dikey render et
+        kon = [dict(k=p['k'], t0=round(p['t0'] - O, 3), t1=round(p['t1'] - O, 3), sessiz=p['kel'] is None) for p in plan]
+        json.dump(kon, open(f'{TMP}/konusma.json', 'w'))
+        spec['video'] = f"arkaplan/{spec['sahne']}.mp4"
+        cik = os.path.join(KOK, spec['video'])
+        if not os.environ.get('SAHNE_ATLA'): subprocess.run(['node', os.path.join(KOK, 'sahneler', 'sahne_kaydet.js'), spec['sahne'], cik, f'{toplam - O + 0.4:.2f}', '24'],
+                       check=True, env=dict(os.environ, DIKEY='1', KONUSMA=f'{TMP}/konusma.json'))
     vid = spec.get('video') or 'surus1.mp4'
     if not os.path.isabs(vid): vid = os.path.join(KOK, vid)
-    VH = 800
+    VH = H if DIK else 800
     try:
         vw, vh = map(int, subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', vid]).decode().strip().split(','))
     except Exception:
         vw = vh = 1
-    if abs(vw / vh - 1) < 0.05:  # kare kaynak (surus1.mp4): eski davranış, üstten kırp
+    if DIK:
+        vfil = f'fps=30,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}'
+    elif abs(vw / vh - 1) < 0.05:  # kare kaynak (surus1.mp4): eski davranış, üstten kırp
         vfil = f'fps=30,scale={W}:{W},crop={W}:{VH}:0:0'
     else:  # geniş kaynak (uygulama 3D sahnesi): alanı doldur, ortadan kırp
         vfil = f'fps=30,scale={W}:{VH}:force_original_aspect_ratio=increase,crop={W}:{VH}'
     if ac:
         ax = float(ac.get('x', 0.5))
+        vt = ac.get('video_t', 0)
+        if isinstance(vt, dict):  # {"satir": 0, "uc": "t1", "ofset": -0.65} → konuşma zamanına göre (sahne zamanı)
+            vt = plan[vt.get('satir', 0)][vt.get('uc', 't1')] - O + vt.get('ofset', 0)
+        ac['video_t'] = max(0, vt)
         src_ac = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(ac.get('video_t', 0)), '-i', vid, '-t', str(O + 0.2), '-vf',
-                                   f'fps=30,scale=-2:{H},crop={W}:{H}:(iw-{W})*{ax}:0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+                                   (f'fps=30,scale={W}:{H}' if DIK else f'fps=30,scale=-2:{H},crop={W}:{H}:(iw-{W})*{ax}:0'), '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     src = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', vid, '-t', str(toplam - O + 0.5), '-vf', vfil, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{TMP}/mix.wav',
                             '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', cikti], stdin=subprocess.PIPE)
     ikon = Image.open(os.path.join(KOK, 'ikon.png')).convert('RGBA').resize((300, 300))
     im_mask = Image.new('L', (300, 300), 0); ImageDraw.Draw(im_mask).rounded_rectangle([0, 0, 299, 299], 66, fill=255)
     # sabit arka panel (araç içi)
-    panel = Image.new('RGB', (W, H - VH - 160), (34, 38, 48)); pd = ImageDraw.Draw(panel)
+    panel = Image.new('RGB', (W, max(1, H - VH - 160)), (34, 38, 48)); pd = ImageDraw.Draw(panel)
     for y in range(panel.height):
         c = int(34 + 20 * y / panel.height); pd.line([(0, y), (W, y)], fill=(c, c + 4, c + 14))
     pd.rounded_rectangle([40, 120, 500, 900], 80, fill=(55, 60, 72))  # koltuklar
@@ -296,11 +310,16 @@ def uret(spec, cikti):
         vf = Image.frombytes('RGB', (W, VH), raw)
         if zoom > 1:
             cw, ch = int(W / zoom), int(VH / zoom); vf = vf.crop(((W - cw) // 2, (VH - ch) // 2, (W + cw) // 2, (VH + ch) // 2)).resize((W, VH))
-        im.paste(vf, (sh, 160))
-        im.paste(panel, (sh, 160 + VH))
-        d = ImageDraw.Draw(im)
+        if DIK:
+            im.paste(vf, (sh, 0)); d = ImageDraw.Draw(im)
+            karakterler = ()
+        else:
+            im.paste(vf, (sh, 160))
+            im.paste(panel, (sh, 160 + VH))
+            d = ImageDraw.Draw(im)
+            karakterler = (('o', 270), ('h', 810))
         # karakterler
-        for kk, cx in (('o', 270), ('h', 810)):
+        for kk, cx in karakterler:
             konusan = aktif is not None and aktif['k'] == kk
             ag = genlik(aktif, tt) if konusan else 0
             bob = math.sin(tt * 6) * 6 * (1 if konusan else 0.3)
@@ -318,7 +337,7 @@ def uret(spec, cikti):
             if konusan: yazi_kutu(d, ad, F(34, 800), 160 + VH + 40, DARK, YEL, 18, 10, 14) if False else None
             d.text((cx + sh, 160 + VH + 50), ad, font=F(36, 800), fill=(YEL if konusan else (150, 155, 165)), anchor='ma')
         # direksiyon (öğrenci önünde)
-        d.arc([270 - 230 + sh, 160 + VH + 600, 270 + 230 + sh, 160 + VH + 1060], 200, 340, fill=(20, 20, 24), width=34)
+        if not DIK: d.arc([270 - 230 + sh, 160 + VH + 600, 270 + 230 + sh, 160 + VH + 1060], 200, 340, fill=(20, 20, 24), width=34)
         # kanca (üst bant)
         d.rectangle([0, 0, W, 160], fill=DARK)
         fh = F(60, 900)
@@ -337,7 +356,12 @@ def uret(spec, cikti):
             for j, (a0, a1, _) in enumerate(aktif['kel']):
                 if rt >= a0: ak = j
             fc = F(64, 900); satir = kelime_satirlari(d, kl, fc, W - 140)
-            lh = 84; y0 = 160 + VH - 40 - lh * len(satir)
+            lh = 84; y0 = (H - 470 - lh * len(satir)) if DIK else (160 + VH - 40 - lh * len(satir))
+            if DIK:  # konuşan kişi etiketi
+                ad = 'HOCA' if aktif['k'] == 'h' else spec.get('ogrenci_ad', 'ÖĞRENCİ')
+                fa = F(44, 900); aw = d.textlength(ad, font=fa)
+                d.rounded_rectangle([W / 2 - aw / 2 - 24, y0 - 96, W / 2 + aw / 2 + 24, y0 - 34], 18, fill=(YEL if aktif['k'] == 'h' else (240, 90, 150)))
+                d.text((W / 2, y0 - 65), ad, font=fa, fill=DARK, anchor='mm')
             bw = max(sum(x[2] for x in s) + d.textlength(' ', font=fc) * (len(s) - 1) for s in satir)
             d.rounded_rectangle([(W - bw) / 2 - 30, y0 - 18, (W + bw) / 2 + 30, y0 + lh * len(satir) + 6], 26, fill=(0, 0, 0))
             for si, s in enumerate(satir):
@@ -346,7 +370,7 @@ def uret(spec, cikti):
                     renk = YEL if j == ak else (WHITE if j < ak else (170, 170, 175))
                     d.text((x, y0 + si * lh), k, font=fc, fill=renk); x += kw + d.textlength(' ', font=fc)
         elif aktif is not None:
-            yazi_kutu(d, aktif['s'].get('ekran', '...'), F(90, 900), 160 + VH - 160, WHITE, RED)
+            yazi_kutu(d, aktif['s'].get('ekran', '...'), F(90, 900), (H - 640) if DIK else (160 + VH - 160), WHITE, RED)
         # ilerleme çubuğu
         d.rectangle([0, H - 10, int(W * tt / toplam), H], fill=YEL)
         enc.stdin.write(im.tobytes())
