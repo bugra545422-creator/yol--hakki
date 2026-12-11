@@ -1,0 +1,15 @@
+{
+ "kanca": ["KORNA YERİNE", "SİLECEK"],
+ "ogrenci_ad": "ZEYNEP",
+ "satirlar": [
+  {"k": "h", "t": "Kızım öndeki araba geri geri geliyor, hemen korna çal!"},
+  {"k": "o", "t": "Çalıyorum hocam! Bakın cam da pırıl pırıl oldu!", "fx": "zoom"},
+  {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+  {"k": "h", "t": "O silecek kızım! Korna direksiyonun ortasında. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+  {"k": "o", "t": "Ama hocam, geçen derste bunu çok iyi yapmıştım!", "duygu": {"h": "kizgin"}},
+  {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün derste çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+ ],
+ "son": ["Sen de kornayı bul,", "sınavı ilk seferde geç"],
+ "sahne": "silecek_ic",
+ "acilis": {"video_t": {"satir": 1, "uc": "t0", "ofset": 1.6}, "sure": 1.8, "yazi": ["KORNA", "NEREDE?"]}
+}
