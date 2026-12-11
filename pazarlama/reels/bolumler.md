@@ -8,7 +8,7 @@ Karakterler: HOCA (gözlüklü, bıyıklı, sinirli ama sevimli) ve ZEYNEP (öğ
 | 3 | 2026-12-09 | Paralel park felaketi — 14. manevra, arkadaki araca TAK, otobüs yolcuları yürüyerek gitti (yeni standart: "Ehliyet Bende'yi indir" kapanışı) | bolum03.json · arkaplan/paralel_park_v2.mp4 (özel sahne) |
 | 4 | 2026-12-10 | Yaya geçidi kilitlenmesi — yayalara, nineye, güvercine yol veriyor; geçit boşken hâlâ bekliyor, kuyruk korna çalıyor | bolum04.json · arkaplan/yaya_gecidi.mp4 (özel sahne) |
 | 5 | 2026-12-10 (2. paylaşım) | 50'lik yolda 20 ile gitmek — kaldırımdaki bastonlu teyze yürüyerek sollıyor, arkada araba ve otobüs korna çalıyor | bolum05.json · arkaplan/hiz_siniri.mp4 (özel sahne) |
-| 6 | 2026-12-11 | Sinyali 2 km önce açmak — sol sinyal yanarken sağa park ediyor, arkadaki araç ve otobüs bekleyip korna çalarak geçiyor (Chrome bağlı değildi; video hazır, paylaşım bekliyor) | bolum06.json · arkaplan/sinyal.mp4 (özel sahne) |
+| 6 | 2026-12-11 | Sinyali 2 km önce açmak — sol sinyal yanarken sağa park ediyor, arkadaki araç ve otobüs bekleyip korna çalarak geçiyor | bolum06.json · arkaplan/sinyal.mp4 (özel sahne) |
 
 Fikir havuzu (kullanınca listeye taşı): kavşakta yol hakkı, ayna ayarı 10 dk, e-sınav "hangisi trafik işareti", kemeri takmayı unutmak, motor stop, hocanın gizli fren pedalı, korna yerine silecek, gece sürüşü uzun far, kar yağışı zincir, sınav sonucu bekleme anı, annenin "geçtin mi" telefonu, otoparkta 3 araba kaplamak, dönel kavşakta tur atmak.
 
