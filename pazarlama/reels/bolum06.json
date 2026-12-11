@@ -1,0 +1,14 @@
+{
+  "kanca": ["2 KM ÖNCEDEN", "SİNYAL AÇMAK"],
+  "ogrenci_ad": "ZEYNEP",
+  "video": "arkaplan/sinyal.mp4",
+  "satirlar": [
+    {"k": "h", "t": "Kızım ileride sola döneceğiz. Sinyali zamanında aç."},
+    {"k": "o", "t": "Açtım hocam! İki kilometredir sol sinyal yanıyor, herkes haberdar olsun!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "Sola sinyal verip sağa park ettin, arkadaki adam hâlâ bekliyor. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, geçen derste sinyali çok iyi kullanmıştım!", "duygu": {"h": "kizgin"}},
+    {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün derste çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de sinyali zamanında ver,", "sınavı ilk seferde geç"]
+}

@@ -150,12 +150,12 @@ function kesisir(A, B) {   // iki dışbükey çokgen (SAT)
    Döner: { poz(t) → {x,z,yon,v,del,tek}, tak: [temas zamanları] } */
 function surusPlani(bas, plan, engeller, dt = 1 / 240) {
   const kayit = []; let { x, z, yon } = bas, del = 0, tek = 0, t = 0; const tak = [];
-  for (const [sure, hiz, hedefDel] of plan) {
+  for (const [sure, hiz, hedefDel, o = {}] of plan) {   // o: {bas:false} → hızla başlar, {son:false} → durmadan sonraki parçaya geçer (akıcı sürüş)
     let durdu = false; const del0 = del;
     for (let u = 0; u < sure; u += dt, t += dt) {
       // direksiyon ilk 0.6 sn'de yumuşak döner; hız 0.5 sn'de kalkar, son 0.5 sn'de durur (gerçek araç gibi)
       del = lerp(del0, hedefDel, sm(u / 0.6));
-      const v = durdu ? 0 : hiz * Math.min(sm(u / 0.5), sm((sure - u) / 0.5));
+      const v = durdu ? 0 : hiz * Math.min(o.bas === false ? 1 : sm(u / 0.5), o.son === false ? 1 : sm((sure - u) / 0.5));
       // arka dingil merkezinden integrasyon
       const ax = x + Math.cos(yon) * OTO.arka, az = z - Math.sin(yon) * OTO.arka;
       const yon2 = yon + v * Math.tan(del) / OTO.L * dt;
@@ -397,12 +397,78 @@ SAHNELER.hiz_siniri = () => {
   };
 };
 
+/* Sinyali 2 km önce açmak: öğrenci sol sinyal yanarak uzun süre düz gidiyor; arkadaki araç ve otobüs "sola dönecek"
+   diye mesafeli takip ediyor. Sonra öğrenci SAĞA şerit değiştirip kaldırıma park ediyor (sinyal hâlâ solu gösteriyor),
+   arkadakiler şaşkın bekleyip korna çalarak geçiyor. Öğrenci surusPlani ile (akıcı parçalar), takip edenler kendi şeritlerinde;
+   yanal mesafe her an > 0.4 m → kimse kimsenin içinden geçmez. ~30 sn. */
+SAHNELER.sinyal = () => {
+  gokyuzu(); sokak({}); const LZ = -0.35, BORDUR = 3.0;
+  const ogr = MODEL.kupe({ renk: 0xF5C518 }); S.add(ogr.grup);
+  const levL = new T.Mesh(new T.BoxGeometry(0.5, 0.42, 0.04), new T.MeshStandardMaterial({ map: dokuCiz(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D21F2D'; g.font = '900 100px Arial'; g.textAlign = 'center'; g.fillText('L', 64, 102); }) }));
+  levL.position.set(-0.3, 1.72, 0); levL.rotation.y = Math.PI / 2; ogr.grup.add(levL);
+  const k1 = MODEL.kupe({ renk: 0xC0392B }); S.add(k1.grup);
+  let bus = null; try { bus = MODEL.midibus({ renk: 0x1F7FD1 }); } catch (e) { bus = MODEL.kupe({ renk: 0x1F7FD1 }); } S.add(bus.grup);
+  const karsi = MODEL.kupe({ renk: 0xE9ECEF }), karsi2 = MODEL.kupe({ renk: 0x2F5D8A }); S.add(karsi.grup); S.add(karsi2.grup);
+  // öğrenci: 3 m/s düz (sol sinyal yanıyor) → sağa şerit değiştirip kaldırım kenarına park
+  const surus = surusPlani({ x: -14.5, z: LZ, yon: 0 }, [
+    [8.6, 3.0, 0, { bas: false, son: false }],
+    [2.1, 2.4, -0.2, { bas: false, son: false }],    // direksiyon sağa (sinyal hâlâ SOL)
+    [2.16, 2.2, 0.2, { bas: false, son: false }],    // düzelt, kaldırıma paralel
+    [0.9, 1.6, 0, { bas: false }],                   // dur
+    [20, 0, 0]], () => [[[-200, BORDUR], [200, BORDUR], [200, BORDUR + 5], [-200, BORDUR + 5]]]);
+  console.log('temas anları', JSON.stringify(surus.tak.slice(0, 3)), 'son konum', JSON.stringify(surus.poz(20)));
+  // takip edenler: 9 sn'ye kadar öğrencinin 7.5 m arkasında; sonra yavaşlayıp duruyor ("sola dönecek" diye bekliyor), sonra korna çalıp geçiyor
+  const kalk = (t, t0, a = 1.6, vmax = 7) => { const u = Math.max(0, t - t0), tv = vmax / a; return u < tv ? 0.5 * a * u * u : 0.5 * a * tv * tv + vmax * (u - tv); };
+  const X9 = surus.poz(9.0).x - 7.5;
+  const K1X = t => t <= 9.0 ? surus.poz(t).x - 7.5 : X9 + (Math.min(t, 11) - 9) * 3 - 0.75 * Math.pow(Math.min(t, 11) - 9, 2) + kalk(t, 17.0);
+  const BX = t => (t <= 9.0 ? surus.poz(t).x - 7.5 : X9 + (Math.min(t, 11) - 9) * 3 - 0.75 * Math.pow(Math.min(t, 11) - 9, 2) + kalk(t, 18.4, 1.2, 6)) - 9.0;
+  const seyirci = [yaya(0x34495E), yaya(0xD35400, 0x111111), yaya(0x16A085, 0x5A3A22, 0xC99272)];
+  const bSin = balon('SİNYAL: 2 KM', '#FFFFFF'), bSola = balon('SOLA MI?', '#FFD21F'), bSok = balon('?!', '#FFD21F'), bSag = balon('SAĞA MI?!', '#FFD21F'),
+    bPark = balon('PARK ETTİM!', '#FFFFFF'), bD1 = balon('DÜÜÜT!', '#FF3B30', '#fff'), bD2 = balon('DÜÜÜT!', '#FF3B30', '#fff'), bOff = balon('OFF!', '#FFD21F'), bHala = balon('HÂLÂ SOLA!', '#FFFFFF');
+  // sol sinyal göstergesi (gösterge panelindeki yeşil ok gibi, yanıp söner)
+  const okSp = new T.Sprite(new T.SpriteMaterial({ map: dokuCiz(256, 256, (g, w, h) => { g.fillStyle = '#111'; g.beginPath(); g.arc(w / 2, h / 2, 120, 0, 7); g.fill();
+    g.fillStyle = '#2BE35A'; g.beginPath(); g.moveTo(40, h / 2); g.lineTo(130, 50); g.lineTo(130, 95); g.lineTo(215, 95); g.lineTo(215, 161); g.lineTo(130, 161); g.lineTo(130, 206); g.closePath(); g.fill(); }), depthTest: false, transparent: true }));
+  okSp.renderOrder = 11; S.add(okSp);
+  // kamera: öğrenci aracına göre göreli [t, dx, ky, kz, bakDx, bakY, bakZ]
+  const KM = [
+    [0, 12, 8.5, -12, 1, -1.6, 0.6], [4.5, 7, 5.0, -9, -2, -0.8, 0.4], [8.6, 6, 4.6, -9, -1, -0.6, 0.8],
+    [10.2, 4.2, 3.4, -5.2, -1.0, -0.9, 2.0], [12.0, 4.4, 3.4, -5.0, -0.8, -0.9, 2.2],
+    [13.4, -2, 8.5, -11, -12, -1.4, 0], [16.0, -4, 8.0, -10, -13, -1.2, 0],
+    [17.8, 9, 7.0, -11, -3, -1.4, 0.6], [21.0, 12, 10, -12, 0, -2.4, 0.8], [25, 13, 13.5, -10, 1, -3.0, 0.6], [31, 14, 15, -9, 2, -3.0, 0.5]];
+  return (t) => {
+    const P = surus.poz(t); arabaKoy(ogr, P.x, P.z, P.yon); ogr.tekerDon(P.tek); ogr.direksiyon(P.del);
+    const yan = Math.floor(t * 2.6) % 2 === 0;
+    ogr.lamba('sinyalSol', yan, 5); ogr.lamba('fren', P.v < 0.6 && t > 11, 4);
+    const balonVar = (t > 3.0 && t < 8.4) || (t > 15.6 && t < 17.2) || (t > 22.6 && t < 27.0);
+    okSp.visible = yan && !balonVar && !(t > 10.0 && t < 12.2); okSp.scale.set(1.1, 1.1, 1); okSp.position.set(P.x, 2.6, P.z);
+    const kx = K1X(t); arabaKoy(k1, kx, LZ - 0.25, 0); if (k1.tekerDon) k1.tekerDon(kx / 0.37); k1.lamba && k1.lamba('fren', t > 9 && t < 17.2, 4);
+    const bx = BX(t); arabaKoy(bus, bx, LZ - 0.4, 0); if (bus.tekerDon) bus.tekerDon(bx / 0.4); bus.lamba && bus.lamba('fren', t > 9 && t < 18.6, 4);
+    { const x1 = 60 - ((t * 13) % 120); arabaKoy(karsi, x1, -3.6, Math.PI); karsi.tekerDon && karsi.tekerDon(-x1 / 0.37);
+      const x2 = 60 - ((t * 13 + 55) % 120); arabaKoy(karsi2, x2, -3.6, Math.PI); karsi2.tekerDon && karsi2.tekerDon(-x2 / 0.37); }
+    // kaldırımda seyirciler (park yerinin yanında)
+    seyirci[0].position.set(23.5, 0.15, 6.0); seyirci[0].rotation.y = -Math.PI / 2 - 0.2 + 0.12 * Math.sin(t * 2); seyirci[0].userData.adim(0, 0);
+    seyirci[1].position.set(24.6, 0.15, 6.5); seyirci[1].rotation.y = -Math.PI / 2 + 0.3; seyirci[1].userData.adim(t * 0.6, 0.15);
+    seyirci[2].position.set(-30 + 1.3 * t, 0.15, 5.6); seyirci[2].rotation.y = 0; seyirci[2].userData.adim(t * 7, 1);
+    balonGoster(bSin, t, [[3.0, 8.4], [22.6, 24.6]], [P.x, 3.0, P.z], 3.8);
+    balonGoster(bSola, t, [[5.6, 7.6]], [kx, 2.9, LZ], 2.4);
+    balonGoster(bSok, t, [[11.2, 12.8]], [kx, 2.6, LZ - 0.4], 1.6);
+    balonGoster(bSag, t, [[13.2, 15.4]], [kx, 2.9, LZ], 2.6);
+    balonGoster(bPark, t, [[15.6, 17.2]], [P.x, 2.9, P.z], 3.0);
+    balonGoster(bD1, t, [[17.4, 18.6]], [kx, 2.9, LZ], 2.6);
+    balonGoster(bD2, t, [[19.0, 20.2]], [bx + 2.5, 3.6, LZ], 2.8);
+    balonGoster(bOff, t, [[20.6, 22.2]], [24.0, 3.0, 6.2], 2.2);
+    balonGoster(bHala, t, [[25.0, 27.0]], [P.x, 3.0, P.z], 3.2);
+    const [dx, ky, kz, hdx, hy, hz] = ak(KM, t); const sars = (t > 10.4 && t < 11.0) ? Math.sin(t * 90) * 0.12 * (11.0 - t) : 0;
+    KAM.position.set(P.x + dx + sars, ky, kz); KAM.lookAt(P.x + hdx, hy, hz);
+  };
+};
+
 /* ---------- başlat ---------- */
 const ad = new URLSearchParams(location.search).get('sahne') || 'paralel_park';
 const guncelle = SAHNELER[ad]();
 window.SURE = 30;
 const UST = new URLSearchParams(location.search).get('ust');
-window.ciz = (t) => { guncelle(t); if (UST) { KAM.position.set(0, 26, 0.01); KAM.lookAt(0, 0, 0); } R.render(S, KAM); };
+window.ciz = (t) => { guncelle(t); if (UST) { const ux = Number(new URLSearchParams(location.search).get('ustx') || 0); KAM.position.set(ux, 26, 0.01); KAM.lookAt(ux, 0, 0); } R.render(S, KAM); };
 window.kare = (t, q = 0.92) => { window.ciz(t); return R.domElement.toDataURL('image/jpeg', q); };
 window.HAZIR = true;
 </script></body></html>
