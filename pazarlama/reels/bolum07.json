@@ -1,0 +1,14 @@
+{
+  "kanca": ["HOCANIN GİZLİ", "FREN PEDALI"],
+  "ogrenci_ad": "ZEYNEP",
+  "video": "arkaplan/gizli_fren.mp4",
+  "satirlar": [
+    {"k": "h", "t": "Kızım ışık kırmızı, öndeki araç durdu. Frene bas!"},
+    {"k": "o", "t": "Bastım hocam! Bakın yarım metre kala durduk, ne frenim var!", "fx": "zoom"},
+    {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+    {"k": "h", "t": "O frene ben bastım kızım, benim tarafta da pedal var. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+    {"k": "o", "t": "Ama hocam, geçen derste bunu çok iyi yapmıştım!", "duygu": {"h": "kizgin"}},
+    {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün pistte çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+  ],
+  "son": ["Sen de frene kendin bas,", "sınavı ilk seferde geç"]
+}

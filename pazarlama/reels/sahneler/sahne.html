@@ -463,6 +463,64 @@ SAHNELER.sinyal = () => {
   };
 };
 
+/* Hocanın gizli fren pedalı: öğrenci kırmızı ışıkta duran araca hızla yaklaşıyor, son anda araç "CIIIRT!" diye
+   yarım metre kala duruyor (hoca bastı). Öğrenci gururla "YARIM METRE!", hoca tarafında "HOCA FRENİ" balonu.
+   Işık yeşile dönünce öndeki araç gidiyor, öğrenci yavaşça kalkıyor. Öğrenci surusPlani ile; öndeki araç engeller listesinde. ~30 sn. */
+SAHNELER.gizli_fren = () => {
+  gokyuzu(); sokak({}); const LZ = -0.35, BORDUR = 3.0;
+  const ogr = MODEL.kupe({ renk: 0xF5C518 }); S.add(ogr.grup);
+  const levL = new T.Mesh(new T.BoxGeometry(0.5, 0.42, 0.04), new T.MeshStandardMaterial({ map: dokuCiz(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D21F2D'; g.font = '900 100px Arial'; g.textAlign = 'center'; g.fillText('L', 64, 102); }) }));
+  levL.position.set(-0.3, 1.72, 0); levL.rotation.y = Math.PI / 2; ogr.grup.add(levL);
+  const on = MODEL.kupe({ renk: 0x2F5D8A }); S.add(on.grup);
+  const karsi = MODEL.kupe({ renk: 0xE9ECEF }), karsi2 = MODEL.kupe({ renk: 0xC0392B }); S.add(karsi.grup); S.add(karsi2.grup);
+  // trafik ışığı + dur çizgisi + yaya geçidi
+  const beyaz = new T.MeshBasicMaterial({ color: 0xF4F4F0 });
+  { const s = new T.Mesh(new T.PlaneGeometry(0.35, 2.4), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(11.4, 0.025, LZ); S.add(s); }
+  for (let z = -5.2; z < 2.9; z += 0.9) { const s = new T.Mesh(new T.PlaneGeometry(2.6, 0.5), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(13.4, 0.025, z); S.add(s); }
+  const dir = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 3.4, 8), mat(0x2E3338, 0.5, 0.6)); dir.position.set(11.9, 1.7, 3.4); dir.castShadow = true; S.add(dir);
+  const kasa = kutu(0.35, 1.05, 0.35, 0x1B1F23, 11.9, 3.2, 3.4); kasa.castShadow = true;
+  const lamba = ['#FF2A2A', '#FFC21A', '#2BE35A'].map((c, i) => { const m = new T.MeshStandardMaterial({ color: 0x333333, emissive: new T.Color(c), emissiveIntensity: 0 }); const s = new T.Mesh(new T.SphereGeometry(0.12, 16, 12), m); s.position.set(11.9 - 0.18, 4.07 - i * 0.32, 3.4); S.add(s); return m; });
+  const kalk = (t, t0, a = 1.6, vmax = 7) => { const u = Math.max(0, t - t0), tv = vmax / a; return u < tv ? 0.5 * a * u * u : 0.5 * a * tv * tv + vmax * (u - tv); };
+  const ONX = t => 8.68 + kalk(t, 17.5);
+  const engeller = (t) => [koseler(ONX(t), LZ, 0), [[-200, BORDUR], [200, BORDUR], [200, BORDUR + 5], [-200, BORDUR + 5]]];
+  const surus = surusPlani({ x: -38, z: LZ, yon: 0 }, [
+    [5.5, 8.0, 0, { bas: false }],   // hızla yaklaşıyor → hoca frene basıyor (son 0.5 sn sert duruş)
+    [13.5, 0, 0],                    // yarım metre kala bekliyor
+    [12, 3.0, 0]], engeller);        // yeşil yanınca yavaşça kalkıyor
+  console.log('temas anları', JSON.stringify(surus.tak.slice(0, 3)), 'duruş', surus.poz(8).x.toFixed(2), 'boşluk', (ONX(8) - 2.07 - surus.poz(8).x - 2.09).toFixed(2));
+  const seyirci = [yaya(0x34495E), yaya(0xD35400, 0x111111), yaya(0x8E44AD, 0x2A2220, 0xC99272)];
+  const bCirt = balon('CIIIIRT!', '#FF3B30', '#fff'), bYarim = balon('YARIM METRE!', '#FFFFFF'), bSok = balon('?!', '#FFD21F'), bHoca = balon('HOCA FRENİ!', '#FFD21F'),
+    bOha = balon('OHA!', '#FFD21F'), bOn = balon('YAVAŞ!', '#FFFFFF'), bKirmizi = balon('KIRMIZI!', '#FF3B30', '#fff');
+  const KM = [ // öğrenci aracına göre göreli [t, dx, ky, kz, bakDx, bakY, bakZ]
+    [0, 12, 6.5, -11, 4, -1.4, 0.4], [3.8, 9, 5.5, -10, 3, -1.0, 0.4], [5.4, 7, 4.8, -9, 2.4, -0.8, 0.4],
+    [7.5, 5, 4.4, -8.5, 2, -0.7, 0.6], [10.2, 4.0, 3.2, -5.0, 1.6, -0.6, 1.2], [12.0, 3.6, 3.2, -4.8, 1.6, -0.6, 1.2],
+    [13.6, 3, 7.5, -10, 2.5, -1.3, 0.4], [16.5, 6, 7.0, -10, 3.5, -1.2, 0.4],
+    [19.0, 9, 7.0, -11, 3, -1.4, 0.6], [23, 11, 11, -11, 4, -2.6, 0.6], [30, 13, 14, -9, 5, -3.0, 0.5]];
+  return (t) => {
+    const P = surus.poz(t); arabaKoy(ogr, P.x, P.z, P.yon); ogr.tekerDon(P.tek); ogr.direksiyon(0);
+    // sert frenle burun dalışı
+    const fk = t - 5.0; ogr.grup.rotation.z = (fk > 0 && fk < 1.4) ? -0.06 * Math.sin(Math.min(1, fk / 0.5) * Math.PI / 2) * Math.max(0, 1 - Math.max(0, fk - 0.5) / 0.9) : 0;
+    ogr.lamba('fren', (t > 4.9 && t < 19.2), 5);
+    const ox = ONX(t); arabaKoy(on, ox, LZ, 0); on.tekerDon && on.tekerDon(ox / 0.37); on.lamba && on.lamba('fren', t < 17.6, 4);
+    // karşı şerit de kırmızıda bekliyor (geçidin öbür yanında), yeşilde kalkıyor
+    { const x1 = 17.6 - kalk(t, 17.6); arabaKoy(karsi, x1, -3.6, Math.PI); karsi.tekerDon && karsi.tekerDon(-x1 / 0.37); karsi.lamba && karsi.lamba('fren', t < 17.7, 4);
+      const x2 = 23.4 - kalk(t, 18.4); arabaKoy(karsi2, x2, -3.6, Math.PI); karsi2.tekerDon && karsi2.tekerDon(-x2 / 0.37); karsi2.lamba && karsi2.lamba('fren', t < 18.5, 4); }
+    const kirmizi = t < 16.8, sari = t >= 16.8 && t < 17.4; lamba[0].emissiveIntensity = kirmizi ? 2.2 : 0; lamba[1].emissiveIntensity = sari ? 2.2 : 0; lamba[2].emissiveIntensity = (!kirmizi && !sari) ? 2.2 : 0;
+    seyirci[0].position.set(7.0, 0.15, 5.2); seyirci[0].rotation.y = -Math.PI / 2 - 0.3 + 0.1 * Math.sin(t * 2); seyirci[0].userData.adim(0, 0);
+    seyirci[1].position.set(8.1, 0.15, 5.7); seyirci[1].rotation.y = -Math.PI / 2 + 0.3; seyirci[1].userData.adim(t * 0.6, 0.15);
+    seyirci[2].position.set(14.5, 0.15, 5.0); seyirci[2].rotation.y = -Math.PI / 2 - 0.6; seyirci[2].userData.adim(0, 0);
+    balonGoster(bKirmizi, t, [[2.6, 4.4]], [11.9, 5.0, 3.4], 2.4);
+    balonGoster(bCirt, t, [[4.9, 6.6]], [P.x - 1.5, 2.6, P.z - 0.4], 3.2);
+    balonGoster(bOn, t, [[6.4, 7.8]], [ox, 2.7, LZ], 2.2);
+    balonGoster(bYarim, t, [[7.8, 10.2]], [P.x, 3.0, P.z], 3.6);
+    balonGoster(bSok, t, [[10.4, 12.2]], [P.x + 0.5, 2.5, P.z - 0.5], 1.6);
+    balonGoster(bHoca, t, [[12.6, 15.8]], [P.x, 3.0, P.z], 3.4);
+    balonGoster(bOha, t, [[16.0, 17.6]], [7.5, 3.0, 5.4], 2.2);
+    const [dx, ky, kz, hdx, hy, hz] = ak(KM, t); const sars = (t > 5.0 && t < 5.6) ? Math.sin(t * 90) * 0.1 * (5.6 - t) : (t > 10.4 && t < 11.0) ? Math.sin(t * 90) * 0.12 * (11.0 - t) : 0;
+    KAM.position.set(P.x + dx + sars, ky, kz); KAM.lookAt(P.x + hdx, hy, hz);
+  };
+};
+
 /* ---------- başlat ---------- */
 const ad = new URLSearchParams(location.search).get('sahne') || 'paralel_park';
 const guncelle = SAHNELER[ad]();
