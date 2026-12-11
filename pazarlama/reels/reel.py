@@ -168,7 +168,10 @@ def uret(spec, cikti):
     kel = tts_hepsi(satirlar)
     sr = 44100
     # zaman çizelgesi
-    t = 0.35; plan = []
+    # "acilis": soğuk açılış (en komik an + dev soru, ilk saniyelerde dikkat çekmek için)
+    # {"video_t": 5.0, "sure": 1.8, "x": 0.5, "yazi": ["BU FRENE", "KİM BASTI?"]}
+    ac = spec.get('acilis'); O = float(ac.get('sure', 1.8)) if ac else 0.0
+    t = 0.35 + O; plan = []
     for i, s in enumerate(satirlar):
         if kel[i] is None:
             dur = s.get('sure', 1.2); a = np.zeros(int(sr * dur))
@@ -187,7 +190,8 @@ def uret(spec, cikti):
         fx = p['s'].get('fx')
         if fx in ('boom', 'shake'): efektler.append((p['t0'], 'boom'))
         if fx == 'ding': efektler.append((p['t0'], 'ding'))
-    efektler.append((0.0, 'whoosh')); efektler.append((t, 'ding'))
+    efektler.append((O, 'whoosh')); efektler.append((t, 'ding'))
+    if ac: efektler.append((0.05, 'boom')); efektler.append((0.75, 'boom'))
     for et, tur in efektler:
         e = ses_efekti(tur); st = int(et * sr); mix[st:st + len(e)] += e[:len(mix) - st]
     # müzik
@@ -222,7 +226,11 @@ def uret(spec, cikti):
         vfil = f'fps=30,scale={W}:{W},crop={W}:{VH}:0:0'
     else:  # geniş kaynak (uygulama 3D sahnesi): alanı doldur, ortadan kırp
         vfil = f'fps=30,scale={W}:{VH}:force_original_aspect_ratio=increase,crop={W}:{VH}'
-    src = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', vid, '-t', str(toplam), '-vf', vfil, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    if ac:
+        ax = float(ac.get('x', 0.5))
+        src_ac = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(ac.get('video_t', 0)), '-i', vid, '-t', str(O + 0.2), '-vf',
+                                   f'fps=30,scale=-2:{H},crop={W}:{H}:(iw-{W})*{ax}:0', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+    src = subprocess.Popen(['ffmpeg', '-v', 'error', '-stream_loop', '-1', '-i', vid, '-t', str(toplam - O + 0.5), '-vf', vfil, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-i', f'{TMP}/mix.wav',
                             '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', cikti], stdin=subprocess.PIPE)
     ikon = Image.open(os.path.join(KOK, 'ikon.png')).convert('RGBA').resize((300, 300))
@@ -239,6 +247,28 @@ def uret(spec, cikti):
     fb = W * VH * 3
     for fi in range(N):
         tt = fi / FPS
+        if tt < O:  # soğuk açılış karesi
+            rawa = src_ac.stdout.read(W * H * 3)
+            if len(rawa) < W * H * 3: rawa = rawa + b'\0' * (W * H * 3 - len(rawa))
+            im = Image.frombytes('RGB', (W, H), rawa)
+            sha = int(22 * math.sin(tt * 90) * max(0, 1 - (tt % 0.7) / 0.35)) if tt < 1.1 else 0
+            if sha: im = im.transform((W, H), Image.AFFINE, (1, 0, sha, 0, 1, 0))
+            if tt < 0.12: im = Image.blend(im, Image.new('RGB', (W, H), WHITE), 0.6)
+            d = ImageDraw.Draw(im)
+            d.rectangle([0, 0, W, 560], fill=None)
+            yz = ac.get('yazi', hook)
+            for li, metin in enumerate(yz[:2]):
+                k = min(1, max(0, (tt - 0.05 - li * 0.25) / 0.18))
+                if k <= 0: continue
+                sz = int(128 * (1.35 - 0.35 * k)); fnt = F(sz, 900)
+                while d.textlength(metin, font=fnt) > W - 80 and sz > 60: sz -= 6; fnt = F(sz, 900)
+                y = 170 + li * 175
+                renk = YEL if li == 0 else WHITE
+                d.text((W / 2, y), metin, font=fnt, fill=renk, anchor='mm', stroke_width=12, stroke_fill=DARK)
+            if tt > 1.0:
+                yazi_kutu(d, 'SONA KADAR İZLE!', F(70, 900), H - 420, WHITE, RED, 40, 22)
+            d.rectangle([0, H - 10, int(W * tt / toplam), H], fill=YEL)
+            enc.stdin.write(im.tobytes()); continue
         raw = src.stdout.read(fb)
         if len(raw) < fb: raw = raw + b'\0' * (fb - len(raw))
         if tt >= t:  # son kart
@@ -320,7 +350,9 @@ def uret(spec, cikti):
         # ilerleme çubuğu
         d.rectangle([0, H - 10, int(W * tt / toplam), H], fill=YEL)
         enc.stdin.write(im.tobytes())
-    src.kill(); enc.stdin.close(); enc.wait()
+    src.kill()
+    if ac: src_ac.kill()
+    enc.stdin.close(); enc.wait()
     return toplam
 
 if __name__ == '__main__':
