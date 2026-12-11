@@ -10,7 +10,7 @@ Karakterler: HOCA (gözlüklü, bıyıklı, sinirli ama sevimli) ve ZEYNEP (öğ
 | 5 | 2026-12-10 (2. paylaşım) | 50'lik yolda 20 ile gitmek — kaldırımdaki bastonlu teyze yürüyerek sollıyor, arkada araba ve otobüs korna çalıyor | bolum05.json · arkaplan/hiz_siniri.mp4 (özel sahne) |
 | 6 | 2026-12-11 | Sinyali 2 km önce açmak — sol sinyal yanarken sağa park ediyor, arkadaki araç ve otobüs bekleyip korna çalarak geçiyor | bolum06.json · arkaplan/sinyal.mp4 (özel sahne) |
 | 7 | 2026-12-11 (2. paylaşım) | Hocanın gizli fren pedalı — kırmızı ışıkta öndeki araca yarım metre kala duruyor, freni hoca basmış | bolum07.json · arkaplan/gizli_fren.mp4 (özel sahne) |
-| 8 | 2026-12-11 (3. paylaşım, kullanıcı isteğiyle paylaşılıp arşivlendi) | Korna yerine silecek — öndeki araç geri geri geliyor, Zeynep güneşli havada silecek + cam suyu çalıştırıyor, hoca kornayı gösteriyor | bolum08.json · sahne silecek_ic (YENİ FORMAT, araç içi; arkaplan/silecek_ic.mp4) |
+| 8 | 2026-12-11 (3. paylaşım; kullanıcı arşivlenmesini istedi, web arayüzünde arşivleme yok) | Korna yerine silecek — öndeki araç geri geri geliyor, Zeynep güneşli havada silecek + cam suyu çalıştırıyor, hoca kornayı gösteriyor | bolum08.json · sahne silecek_ic (YENİ FORMAT, araç içi; arkaplan/silecek_ic.mp4) |
 
 Fikir havuzu (kullanınca listeye taşı): kavşakta yol hakkı, ayna ayarı 10 dk, e-sınav "hangisi trafik işareti", kemeri takmayı unutmak, motor stop, gece sürüşü uzun far, kar yağışı zincir, sınav sonucu bekleme anı, annenin "geçtin mi" telefonu, otoparkta 3 araba kaplamak, dönel kavşakta tur atmak.
 
