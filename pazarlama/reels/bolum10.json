@@ -1,0 +1,15 @@
+{
+ "kanca": ["POLİS NEDEN", "DURDURDU?"],
+ "ogrenci_ad": "ZEYNEP",
+ "satirlar": [
+  {"k": "h", "t": "Kızım yola çıkmadan önce her şeyi kontrol ettin mi?"},
+  {"k": "o", "t": "Ettim hocam! Aynalar tamam, koltuk tamam, müzik bile hazır!", "fx": "zoom"},
+  {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+  {"k": "h", "t": "Kemerin takılı değil kızım! Trafik polisi bize düdük çalıyor. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+  {"k": "o", "t": "Ama hocam, geçen derste bunu çok iyi yapmıştım!", "duygu": {"h": "kizgin"}},
+  {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün derste çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+ ],
+ "son": ["Sen de önce kemerini tak,", "sınavı ilk seferde geç"],
+ "sahne": "kemer_ic",
+ "acilis": {"video_t": {"satir": 3, "uc": "t0", "ofset": 1.6}, "sure": 1.8, "yazi": ["NEYİ", "UNUTTU?"]}
+}
