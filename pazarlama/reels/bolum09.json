@@ -1,0 +1,15 @@
+{
+ "kanca": ["AYNA AYARI", "ON DAKİKA"],
+ "ogrenci_ad": "ZEYNEP",
+ "satirlar": [
+  {"k": "h", "t": "Kızım kalkmadan önce dikiz aynasını ayarla, arkayı göreceksin."},
+  {"k": "o", "t": "Ayarladım hocam! Rujum da tam oldu, çok güzel görünüyorum!", "fx": "zoom"},
+  {"k": "h", "t": "", "ekran": "...", "sure": 1.1, "fx": "boom", "duygu": {"h": "sok"}},
+  {"k": "h", "t": "Ayna arkayı görmek için kızım! Arkada on araba korna çalıyor. Sıfır!", "duygu": {"h": "cok_kizgin"}},
+  {"k": "o", "t": "Ama hocam, geçen derste bunu çok iyi yapmıştım!", "duygu": {"h": "kizgin"}},
+  {"k": "h", "t": "Yapamıyorsan Ehliyet Bende'yi indir, her gün derste çalış!", "fx": "ding", "duygu": {"h": "kizgin"}}
+ ],
+ "son": ["Sen de aynayı yola ayarla,", "sınavı ilk seferde geç"],
+ "sahne": "ayna_ic",
+ "acilis": {"video_t": {"satir": 1, "uc": "t0", "ofset": 2.0}, "sure": 1.8, "yazi": ["AYNADA", "NE VAR?"]}
+}

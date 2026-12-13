@@ -156,7 +156,7 @@ function kabinEkle(A) {
   for (const z of [ZD, ZH]) { kk(0.52, 0.14, 0.52, 0x2D3138, -0.48, 0.42, z); const sr = kk(0.12, 0.72, 0.52, 0x2D3138, -0.78, 0.82, z); sr.rotation.z = 0.18; const bk = kk(0.10, 0.2, 0.3, 0x2D3138, -0.90, 1.24, z); bk.rotation.z = 0.18; }
   kk(0.2, 0.7, 1.5, 0x2D3138, -1.35, 0.70, 0);
   // iç dikiz aynası + A direkleri
-  kk(0.03, 0.07, 0.24, 0x15171A, 0.12, 1.24, 0, 0.3);
+  g.userData.ayna = kk(0.03, 0.07, 0.24, 0x15171A, 0.12, 1.24, 0, 0.3);
   for (const z of [-1, 1]) { const ad = kk(0.06, 0.62, 0.07, 0x2A2D32, 0.42, 1.12, z * 0.70); ad.rotation.z = 0.95; }
   // pedallar: sürücü + HOCA (çift kumanda)
   const pedal = (z) => { const pg = new T.Group(); pg.position.set(0.50, 0.42, z); g.add(pg); const kol = new T.Mesh(new T.BoxGeometry(0.03, 0.22, 0.03), mat(0x444A52, 0.4, 0.6)); kol.position.y = -0.1; pg.add(kol);
@@ -875,6 +875,111 @@ SAHNELER.silecek_ic = () => {
     else if (ad === 'ikisi') aracKam(ogr, [0.52, 1.22, 0], [-0.6, 0.92, 0], 96, sars);
     else if (ad === 'korna') aracKam(ogr, [-0.42, 1.13, ZD], [0.05, 0.86, ZD], 58, sars);
     else { const u = t - (K[5].t1 - 0.3); KAM.fov = 50; KAM.updateProjectionMatrix(); KAM.position.set(P.x + 6 + u * 0.4, 2.4 + u * 0.3, -4.2); KAM.lookAt(P.x - 0.5, 1.0, P.z); }
+  };
+};
+
+/* AYNA AYARI (araç içi): kırmızı ışıkta bekleniyor, hoca "dikiz aynasını ayarla" diyor; Zeynep aynayı kendine çevirip
+   ruj kontrolü yapıyor. Aynada gerçek yansıma (render target): önce arkadaki kuyruk, sonra Zeynep'in yüzü.
+   Işık yeşile dönüyor, arkadaki kuyruk (2 araba + midibüs) korna çalıyor. Sonda hoca aynayı düzeltiyor, kalkılıyor. */
+SAHNELER.ayna_ic = () => {
+  gokyuzu(); sokak({}); const LZ = -0.35, BORDUR = 3.0;
+  const K = KONUSMA || [{ k: 'h', t0: 0.35, t1: 4.3 }, { k: 'o', t0: 4.5, t1: 9.2 }, { k: 'h', t0: 9.4, t1: 10.5, sessiz: true }, { k: 'h', t0: 10.7, t1: 15.6 }, { k: 'o', t0: 15.8, t1: 18.5 }, { k: 'h', t0: 18.7, t1: 22.8 }];
+  if (!KONUSMA) KONUSMA = K;
+  const DON = K[1].t0 + 0.3, YESIL = K[1].t0 + 0.6, KORNA = K[1].t1 - 1.6, DUZ = K[5].t0 + 0.9, KALK = K[5].t0 + 1.7;
+  const ogr = MODEL.kupe({ renk: 0xF5C518 }); S.add(ogr.grup);
+  const levL = new T.Mesh(new T.BoxGeometry(0.5, 0.42, 0.04), new T.MeshStandardMaterial({ map: dokuCiz(128, 128, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = '#D21F2D'; g.font = '900 100px Arial'; g.textAlign = 'center'; g.fillText('L', 64, 102); }) }));
+  levL.position.set(-0.3, 1.72, 0); levL.rotation.y = Math.PI / 2; ogr.grup.add(levL);
+  const KB = kabinEkle(ogr);
+  const icIsik = new T.PointLight(0xFFF1DD, 0.9, 3.2); icIsik.position.set(0.1, 1.2, 0); ogr.grup.add(icIsik);
+  // dikiz aynası: pivot + gerçek yansıma yüzeyi
+  const aynaK = KB.g.userData.ayna, piv = new T.Group(); piv.position.copy(aynaK.position); KB.g.add(piv);
+  aynaK.position.set(0.012, 0, 0); aynaK.scale.set(1, 1.35, 1.25); piv.add(aynaK);
+  const rt = new T.WebGLRenderTarget(768, 220); rt.texture.wrapS = T.RepeatWrapping; rt.texture.repeat.x = -1; rt.texture.offset.x = 1;
+  const yuzey = new T.Mesh(new T.PlaneGeometry(0.28, 0.08), new T.MeshBasicMaterial({ map: rt.texture })); yuzey.position.set(-0.005, 0, 0); yuzey.rotation.y = -Math.PI / 2; piv.add(yuzey);
+  const mcam = new T.PerspectiveCamera(10, 0.28 / 0.08, 0.05, 300);
+  const aynaIsik = new T.PointLight(0xFFE9F0, 0.0, 1.3); aynaIsik.position.set(-0.25, 1.22, ZD + 0.1); ogr.grup.add(aynaIsik);
+  // kuyruk: arkada 2 araba + midibüs (yeşil yanınca korna)
+  const XS = 11.0 - OTO.onUc;
+  const k1 = MODEL.kupe({ renk: 0xE9ECEF }), k2 = MODEL.kupe({ renk: 0xC0392B }); S.add(k1.grup); S.add(k2.grup);
+  let bus = null; try { bus = MODEL.midibus({ renk: 0x1F7FD1 }); } catch (e) { bus = MODEL.kupe({ renk: 0x1F7FD1 }); } S.add(bus.grup);
+  const karsi = MODEL.kupe({ renk: 0x2F5D8A }), karsi2 = MODEL.kupe({ renk: 0x27AE60 }); S.add(karsi.grup); S.add(karsi2.grup);
+  const beyaz = new T.MeshBasicMaterial({ color: 0xF4F4F0 });
+  { const s = new T.Mesh(new T.PlaneGeometry(0.35, 2.4), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(11.4, 0.025, LZ); S.add(s); }
+  for (let z = -5.2; z < 2.9; z += 0.9) { const s = new T.Mesh(new T.PlaneGeometry(2.6, 0.5), beyaz); s.rotation.x = -Math.PI / 2; s.position.set(13.4, 0.025, z); S.add(s); }
+  const isiklar = [];
+  for (const [x, z, ry] of [[11.9, 3.4, 0], [14.9, -5.9, Math.PI]]) {
+    const dir = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 3.4, 8), mat(0x2E3338, 0.5, 0.6)); dir.position.set(x, 1.7, z); dir.castShadow = true; S.add(dir);
+    kutu(0.35, 1.05, 0.35, 0x1B1F23, x, 3.2, z);
+    isiklar.push(['#FF2A2A', '#FFC21A', '#2BE35A'].map((c, i) => { const m = new T.MeshStandardMaterial({ color: 0x333333, emissive: new T.Color(c), emissiveIntensity: 0 }); const sp = new T.Mesh(new T.SphereGeometry(0.12, 16, 12), m); sp.position.set(x + (ry ? 0.18 : -0.18), 4.07 - i * 0.32, z); S.add(sp); return m; }));
+  }
+  const kalk = (t, t0, a = 1.6, vmax = 7) => { const u = Math.max(0, t - t0), tv = vmax / a; return u < tv ? 0.5 * a * u * u : 0.5 * a * tv * tv + vmax * (u - tv); };
+  const X1 = XS - 5.5, X2 = X1 - 5.6, XB = X2 + OTO.arkaUc - 1.3 - 4.0;
+  const x1 = t => X1 + kalk(t, KALK + 0.9, 1.0, 2.2), x2 = t => X2 + kalk(t, KALK + 1.7, 1.0, 2.1), xb = t => XB + kalk(t, KALK + 2.6, 0.8, 2.0);
+  const engeller = (t) => [koseler(x1(t), LZ, 0), [[-200, BORDUR], [200, BORDUR], [200, BORDUR + 5], [-200, BORDUR + 5]]];
+  const surus = surusPlani({ x: XS, z: LZ, yon: 0 }, [[KALK, 0, 0], [20, 2.6, 0]], engeller);
+  { let mn = 99; for (let t = 0; t < 30; t += 0.05) { const p = surus.poz(t).x; mn = Math.min(mn, p + OTO.arkaUc - (x1(t) + OTO.onUc), x1(t) + OTO.arkaUc - (x2(t) + OTO.onUc), x2(t) + OTO.arkaUc - (xb(t) + 4.0)); }
+    console.log('temas anları', JSON.stringify(surus.tak.slice(0, 3)), 'kuyruk en az boşluk', mn.toFixed(2)); }
+  const seyirci = [yaya(0x34495E), yaya(0xD35400, 0x111111), yaya(0x8E44AD, 0x2A2220, 0xC99272)];
+  const yerel = (x, y, z) => new T.Vector3(x, y, z).applyMatrix4(ogr.grup.matrixWorld);
+  const bKirmizi = balon('KIRMIZI!', '#FF3B30', '#fff'), bYesil = balon('YEŞİL YANDI!', '#2BE35A', '#111'), bDit = balon('DIIIT!', '#FFD21F'), bKorna = balon('KORNAAA!', '#FF3B30', '#fff'),
+    bHadi = balon('HADİ ABLA!', '#FFFFFF'), bRuj = balon('RUJ TAMAM!', '#FF5FA2', '#fff'), bSok = balon('?!', '#FFD21F'), bOn = balon('10 ARABA!', '#FFD21F'), bArka = balon('ARKA BURADA!', '#FFFFFF');
+  const C = [[0, 'pov'], [1.3, 'hoca'], [K[0].t1 - 1.4, 'ayna'], [K[1].t0, 'zeynep'], [K[1].t0 + 1.3, 'ayna'], [K[2].t0, 'ikisi'], [K[3].t0, 'hoca'], [K[3].t0 + 1.7, 'arka'], [K[3].t0 + 3.5, 'hoca'], [K[4].t0, 'zeynep'], [K[5].t0, 'ikisi'], [K[5].t0 + 1.9, 'pov'], [K[5].t1 - 0.3, 'dis']];
+  window.CEKIMLER = C;
+  const Mw = new T.Vector3(), Nw = new T.Vector3(), E = new T.Vector3(), Ep = new T.Vector3(), q = new T.Quaternion();
+  return (t) => {
+    const P = surus.poz(t); arabaKoy(ogr, P.x, P.z, P.yon); ogr.tekerDon(P.tek); ogr.direksiyon(0); ogr.grup.updateMatrixWorld(true);
+    ogr.lamba('fren', t < KALK + 0.2, 4);
+    const sp = (a, b) => t >= a && t < b;
+    // ayna: arkayı gösteren açıdan (−0.30) Zeynep'in yüzüne (−0.60), hoca düzeltince geri
+    { const M = new T.Vector3(0.12, 1.24, 0), bis = (a, b) => a.clone().sub(M).normalize().add(b.clone().sub(M).normalize()).normalize();
+      const nR = bis(new T.Vector3(-0.44, 1.19, ZD), new T.Vector3(-3.5, 1.25, -0.05)), nF = bis(new T.Vector3(-0.40, 1.21, ZD + 0.11), new T.Vector3(-0.45, 1.16, ZD + 0.03));
+      const u = sm((t - DON) / 0.8) * (1 - sm((t - DUZ) / 0.6)); piv.quaternion.setFromUnitVectors(new T.Vector3(-1, 0, 0), nR.clone().lerp(nF, u).normalize()); }
+    const sok = (t >= K[2].t0 && t < K[3].t0 + 0.4) ? 1 : 0;
+    const zAynada = sp(DON - 0.2, K[1].t1 + 0.2);
+    KB.guncelle(t, {
+      sok, hocaKizgin: sp(K[3].t0, K[5].t1) ? 1 : 0,
+      hBak: sp(0.35, K[0].t1) ? 0.55 : sp(K[2].t0, K[4].t1) ? 0.6 : sp(K[5].t0, DUZ + 0.6) ? 0.35 : 0.1 * Math.sin(t * 0.7),
+      zBak: zAynada ? -0.5 : sp(K[4].t0, K[4].t1) ? -0.6 : sp(K[2].t0, K[3].t1) ? -0.4 : 0,
+      zEgim: zAynada ? 0.12 + 0.04 * Math.sin(t * 2.2) : 0, hEgim: sp(K[3].t0, K[3].t1) ? -0.08 : 0,
+      direksiyon: 0.03 * Math.sin(t * 1.3) });
+    arabaKoy(k1, x1(t), LZ, 0); k1.tekerDon && k1.tekerDon(x1(t) / 0.37); k1.lamba && k1.lamba('fren', t < KALK + 1.0, 4);
+    arabaKoy(k2, x2(t), LZ, 0); k2.tekerDon && k2.tekerDon(x2(t) / 0.37); k2.lamba && k2.lamba('fren', t < KALK + 1.8, 4);
+    arabaKoy(bus, xb(t), LZ, 0); bus.tekerDon && bus.tekerDon(xb(t) / 0.40); bus.lamba && bus.lamba('fren', t < KALK + 2.7, 4);
+    { const a = 17.6 - kalk(t, YESIL + 0.7); arabaKoy(karsi, a, -3.6, Math.PI); karsi.tekerDon && karsi.tekerDon(-a / 0.37);
+      const b = 23.4 - kalk(t, YESIL + 1.5); arabaKoy(karsi2, b, -3.6, Math.PI); karsi2.tekerDon && karsi2.tekerDon(-b / 0.37); }
+    const kirmizi = t < YESIL - 0.6, sari = t >= YESIL - 0.6 && t < YESIL;
+    for (const L of isiklar) { L[0].emissiveIntensity = (kirmizi || sari) ? 2.4 : 0; L[1].emissiveIntensity = sari ? 2.4 : 0; L[2].emissiveIntensity = (!kirmizi && !sari) ? 2.4 : 0; }
+    seyirci[0].position.set(9.0, 0.15, 5.2); seyirci[0].rotation.y = -Math.PI / 2 - 0.3 + 0.1 * Math.sin(t * 2); seyirci[0].userData.adim(0, 0);
+    seyirci[1].position.set(3.5, 0.15, 5.4); seyirci[1].rotation.y = -Math.PI / 2 + 0.4; seyirci[1].userData.adim(t * 0.6, 0.15);
+    seyirci[2].position.set(-14 + 1.2 * t, 0.15, 5.0); seyirci[2].rotation.y = 0; seyirci[2].userData.adim(t * 6.5, 1);
+    const ad = cekim(C, t), bp = (v) => [v.x, v.y, v.z];
+    const dis = ad === 'arka' || ad === 'dis' || ad === 'ayna';
+    balonGoster(bKirmizi, t, ad === 'pov' ? [[0.4, 1.3]] : [], [11.9, 4.9, 3.0], 2.2);
+    balonGoster(bYesil, t, ad === 'zeynep' || ad === 'pov' ? [[YESIL, YESIL + 1.2]] : [], [11.9, 4.9, 3.0], 2.4);
+    const kornaV = (n) => dis || ad === 'ikisi' ? [[KORNA + 0.3 * n, K[2].t0 + 0.2], [K[3].t0 + 1.0 + 0.3 * n, K[5].t0 + 1.0]] : [];
+    balonGoster(bDit, t, kornaV(0), [x1(t) + 0.3, 2.2, LZ], 1.6);
+    balonGoster(bHadi, t, kornaV(1), [x2(t), 2.3, LZ], 1.7);
+    balonGoster(bKorna, t, kornaV(2), [xb(t) + 2.5, 3.8, LZ], 2.1);
+    balonGoster(bRuj, t, ad === 'ayna' ? [[K[1].t0 + 2.2, K[1].t1 + 0.2]] : [], bp(yerel(0.08, 1.335, -0.02)), 0.075);
+    balonGoster(bSok, t, ad === 'ikisi' ? [[K[2].t0, K[2].t1 + 0.2]] : [], bp(yerel(-0.45, 1.32, 0)), 0.22);
+    balonGoster(bOn, t, ad === 'arka' ? [[K[3].t0 + 2.0, K[3].t0 + 3.5]] : [], bp(yerel(-2.6, 1.6, 0.1)), 0.42);
+    aynaIsik.intensity = ad === 'ayna' ? 1.0 : 0;
+    const sars = (t > K[2].t0 && t < K[2].t0 + 0.45) ? Math.sin(t * 90) * 0.012 : 0;
+    KB.oy(ad !== 'dis'); KB.g.userData.tel.visible = ad !== 'ikisi';
+    if (ad === 'pov') aracKam(ogr, [-0.40, 1.15, ZD], [8, 0.55, ZD + 0.15], 66, sars);
+    else if (ad === 'zeynep') aracKam(ogr, [0.40, 1.16, ZD + 0.22], [-0.53, 0.98, ZD - 0.02], 58, sars);
+    else if (ad === 'hoca') aracKam(ogr, [0.40, 1.16, ZH - 0.22], [-0.53, 0.98, ZH + 0.02], 58, sars);
+    else if (ad === 'ikisi') aracKam(ogr, [0.52, 1.22, 0], [-0.6, 0.92, 0], 96, sars);
+    else if (ad === 'ayna') aracKam(ogr, [-0.40, 1.21, ZD + 0.11], [0.12, 1.225, 0], 26, sars);
+    else if (ad === 'arka') aracKam(ogr, [-0.35, 1.19, 0.26], [-9, 0.95, 0.15], 62, sars);
+    else { const u = t - (K[5].t1 - 0.3); KAM.fov = 50; KAM.updateProjectionMatrix(); KAM.position.set(P.x + 6 + u * 0.4, 2.6 + u * 0.3, -5.0); KAM.lookAt(P.x - 2.5, 1.0, P.z); }
+    // gerçek yansıma: bakış noktasını ayna düzlemine göre yansıt, oradan aynanın merkezine bak
+    piv.updateMatrixWorld(true); piv.getWorldPosition(Mw); piv.getWorldQuaternion(q); Nw.set(-1, 0, 0).applyQuaternion(q).normalize();
+    if (ad === 'ayna') E.copy(KAM.position); else E.copy(yerel(-0.44, 1.19, ZD));
+    const d = E.clone().sub(Mw).dot(Nw); Ep.copy(E).addScaledVector(Nw, -2 * d);
+    const D = Ep.distanceTo(Mw); mcam.position.copy(Ep); mcam.up.set(0, 1, 0); mcam.lookAt(Mw);
+    mcam.fov = 2 * Math.atan(0.045 / D) * 180 / Math.PI; mcam.near = D * 0.93; mcam.updateProjectionMatrix();
+    piv.visible = false; R.setRenderTarget(rt); R.render(S, mcam); R.setRenderTarget(null); piv.visible = ad !== 'ikisi';
   };
 };
 
