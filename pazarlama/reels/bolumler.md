@@ -12,9 +12,9 @@ Karakterler: HOCA (gözlüklü, bıyıklı, sinirli ama sevimli) ve ZEYNEP (öğ
 | 7 | 2026-12-11 (2. paylaşım) | Hocanın gizli fren pedalı — kırmızı ışıkta öndeki araca yarım metre kala duruyor, freni hoca basmış | bolum07.json · arkaplan/gizli_fren.mp4 (özel sahne) |
 | 8 | 2026-12-11 (3. paylaşım; kullanıcı arşivlenmesini istedi, web arayüzünde arşivleme yok) | Korna yerine silecek — öndeki araç geri geri geliyor, Zeynep güneşli havada silecek + cam suyu çalıştırıyor, hoca kornayı gösteriyor | bolum08.json · sahne silecek_ic (YENİ FORMAT, araç içi; arkaplan/silecek_ic.mp4) |
 | 9 | 2026-12-13 | Ayna ayarı on dakika — Zeynep dikiz aynasını kendine çevirip ruj kontrolü yapıyor, yeşilde arkadaki kuyruk korna çalıyor | bolum09.json · sahne ayna_ic (YENİ FORMAT, araç içi; arkaplan/ayna_ic.mp4) |
-| 10 | 2026-12-14 12:30 (Instagram'da planlanacak — HENÜZ PLANLANMADI) | Kemer nerede? — "her şeyi kontrol ettim" diyen Zeynep kemeri takmamış, trafik polisi düdükle durduruyor, ceza | bolum10.json · sahne kemer_ic (arkaplan/kemer_ic.mp4) |
-| 11 | 2026-12-15 12:30 (Instagram'da planlanacak — HENÜZ PLANLANMADI) | El freni çekili — araba sürünüyor, tekerlerden duman, koşucu solluyor, arkadaki korna çalıyor | bolum11.json · sahne el_freni_ic (arkaplan/el_freni_ic.mp4) |
-| 12 | 2026-12-16 12:30 (Instagram'da planlanacak — HENÜZ PLANLANMADI) | Üç arabalık park — otoparkta çapraz girip 3 park yerini kaplıyor, drone çekimi | bolum12.json · sahne otopark_ic (arkaplan/otopark_ic.mp4) |
+| 10 | 2026-12-14 12:30 (Instagram'da planlandı) | Kemer nerede? — "her şeyi kontrol ettim" diyen Zeynep kemeri takmamış, trafik polisi düdükle durduruyor, ceza | bolum10.json · sahne kemer_ic (arkaplan/kemer_ic.mp4) |
+| 11 | 2026-12-15 12:30 (Instagram'da planlandı) | El freni çekili — araba sürünüyor, tekerlerden duman, koşucu solluyor, arkadaki korna çalıyor | bolum11.json · sahne el_freni_ic (arkaplan/el_freni_ic.mp4) |
+| 12 | 2026-12-16 12:30 (Instagram'da planlandı) | Üç arabalık park — otoparkta çapraz girip 3 park yerini kaplıyor, drone çekimi | bolum12.json · sahne otopark_ic (arkaplan/otopark_ic.mp4) |
 
 Fikir havuzu (kullanınca listeye taşı): kavşakta yol hakkı, e-sınav "hangisi trafik işareti", motor stop, gece sürüşü uzun far, kar yağışı zincir, sınav sonucu bekleme anı, annenin "geçtin mi" telefonu, otoparkta 3 araba kaplamak (KULLANILDI, bölüm 12), dönel kavşakta tur atmak.
 
